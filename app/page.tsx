@@ -19,7 +19,7 @@ export default function Home() {
           {/* Hero — sized to leave the top of the gallery peeking above the fold */}
           <section className="flex flex-col items-center justify-center text-center md:min-h-[calc((100svh-88px-160px)*0.75)] pt-9 pb-9 md:pt-12 md:pb-12">
             <HeroTitle
-              lines={["Making complex things", "feel simple."]}
+              lines={["Carla Vivani"]}
               className="font-semibold tracking-[-0.04em] leading-[1.1] text-[clamp(1.375rem,4.5vw,3.5rem)]"
               stagger={70}
               blur={8}
@@ -29,7 +29,7 @@ export default function Home() {
             />
             <FadeUp delay={500} className="mt-8 md:mt-10">
               <p className="max-w-xl mx-auto text-[0.9rem] md:text-base leading-relaxed" style={{ color: "var(--foreground)" }}>
-                I&rsquo;m a product designer with 8+ years of experience across fintech, SaaS, and startups. I work from early
+                I&rsquo;m a product designer based in México with 8+ years of experience across fintech, SaaS, and startups. I work from early
                 product ideas to launch, turning complex problems into clear, thoughtful experiences.
               </p>
             </FadeUp>
