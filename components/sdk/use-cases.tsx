@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { geistMono } from "@/lib/fonts";
 import { content } from "./content";
 import {
@@ -116,13 +116,54 @@ function Player({ steps, header, still = false, footer = true }: PlayerProps) {
 
 /* ---------------- Device frames ---------------- */
 
-export function PhoneFrame({ children, label }: { children: ReactNode; label?: string }) {
+const PHONE_W = 380;
+const PHONE_H = 740;
+
+/**
+ * Phone mockup, rendered at the SDK's real size (380×740) and scaled down as a
+ * whole so it never overflows the screen.
+ * - default: fits the viewport height (minus room for the page chrome).
+ * - `fit`: fills its parent's height instead (parent must have a definite
+ *   height, e.g. a single-screen layout). Below `lg` it falls back to default.
+ */
+export function PhoneFrame({ children, label, fit = false }: { children: ReactNode; label?: string; fit?: boolean }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const lg = window.matchMedia("(min-width: 1024px)");
+    const measure = () => {
+      const avail = fit && lg.matches ? box.clientHeight : window.innerHeight - 200;
+      const widthCap = (window.innerWidth - 32) / PHONE_W;
+      // In fit mode the layout must never scroll, so allow a smaller floor.
+      setScale(Math.max(fit && lg.matches ? 0.3 : 0.45, Math.min(1, avail / PHONE_H, widthCap)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [fit]);
+
+  const s = scale ?? 1;
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="h-[740px] w-[380px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[2.4rem] border border-black/10 bg-white p-1.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.25)]">
-        <div className="h-full w-full overflow-hidden rounded-[2rem]">{children}</div>
+    <div className={`flex flex-col items-center gap-3 ${fit ? "h-full min-h-0 w-full" : ""}`}>
+      <div ref={boxRef} className={`flex w-full justify-center ${fit ? "min-h-0 flex-1" : ""}`}>
+        <div style={{ width: PHONE_W * s, height: PHONE_H * s, visibility: scale === null ? "hidden" : undefined }}>
+          <div
+            style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${s})`, transformOrigin: "top left" }}
+            className="overflow-hidden rounded-[2.4rem] bg-white p-1.5 ring-1 ring-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_48px_-16px_rgba(0,0,0,0.16)]"
+          >
+            <div className="h-full w-full overflow-hidden rounded-[2rem]">{children}</div>
+          </div>
+        </div>
       </div>
-      {label && <p className={`text-[11px] text-neutral-500 ${geistMono.className}`}>{label}</p>}
+      {label && <p className="shrink-0 text-[13px] text-neutral-500">{label}</p>}
     </div>
   );
 }
@@ -132,14 +173,14 @@ export function PhoneFrame({ children, label }: { children: ReactNode; label?: s
 export function BrowserFrame({ children }: { children: ReactNode }) {
   const c = content(useLang()).product;
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_30px_70px_-20px_rgba(0,0,0,0.25)]">
-      <div className="flex items-center gap-3 border-b border-black/[0.06] bg-neutral-50 px-4 py-2.5">
+    <div className="overflow-hidden rounded-[18px] bg-white ring-1 ring-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_48px_-16px_rgba(0,0,0,0.16)]">
+      <div className="flex items-center gap-3 border-b border-black/[0.05] bg-[#fafafa] px-4 py-2.5">
         <div className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
           <span className="size-2.5 rounded-full bg-[#febc2e]" />
           <span className="size-2.5 rounded-full bg-[#28c840]" />
         </div>
-        <div className={`mx-auto rounded-md bg-white px-3 py-1 text-[11px] text-neutral-500 ring-1 ring-black/[0.06] ${geistMono.className}`}>
+        <div className={`mx-auto rounded-full bg-white px-4 py-1 text-[11px] text-neutral-500 ring-1 ring-black/[0.06] ${geistMono.className}`}>
           maison.example/bags/valentina-tote
         </div>
       </div>

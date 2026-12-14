@@ -225,13 +225,9 @@ const NavCtx = createContext<{ page: PageId; go: (id: PageId) => void }>({ page:
    surfaces instead of borders, large radii, everything a pill. */
 const STAGE = "rounded-[24px] bg-[#f6f6f7]";
 
-function IconTile({ id, size = "sm" }: { id: PageId; size?: "sm" | "lg" }) {
+function IconTile({ id }: { id: PageId }) {
   const Icon = ICONS[id] ?? LayoutGrid;
-  return size === "lg" ? (
-    <span className="flex size-12 items-center justify-center rounded-[14px] bg-[#f6f6f7] text-neutral-600 ring-1 ring-black/[0.06]">
-      <Icon className="size-[22px]" strokeWidth={1.75} />
-    </span>
-  ) : (
+  return (
     <span className="flex size-7 shrink-0 items-center justify-center rounded-[9px] bg-[#f6f6f7] text-neutral-500 ring-1 ring-black/[0.06]">
       <Icon className="size-[15px]" strokeWidth={1.75} />
     </span>
@@ -274,14 +270,14 @@ export function SdkShowcase() {
             </div>
             <nav className="-mx-1 flex-1 overflow-y-auto px-1 pb-6">
               {NAV.map((g) => (
-                <div key={g.group} className="mb-6">
+                <div key={g.group} className="mb-8 flex flex-col gap-1">
                   <p className="mb-2 px-3 text-[13px] text-neutral-400">{g.group}</p>
                   {g.items.map(([id, label]) => (
                     <button
                       key={id}
                       onClick={() => go(id)}
                       aria-current={page === id ? "page" : undefined}
-                      className={`flex w-full items-center gap-3 rounded-[14px] px-2 py-1.5 text-left text-[15px] transition-colors ${
+                      className={`flex w-full items-center gap-3 rounded-[14px] px-2 py-2 text-left text-[15px] transition-colors ${
                         page === id ? "bg-[#f2f2f3] font-medium text-neutral-900 ring-1 ring-black/[0.04]" : "text-neutral-600 hover:bg-[#f7f7f8] hover:text-neutral-900"
                       }`}
                     >
@@ -370,9 +366,9 @@ function Title({ title, lead }: { title: string; lead: ReactNode }) {
   const arrow = "flex size-10 items-center justify-center rounded-full bg-[#f2f2f3] text-neutral-700 transition-colors hover:bg-[#e9e9eb] disabled:opacity-40 disabled:hover:bg-[#f2f2f3]";
   return (
     <div className="mb-10">
-      <div className="flex items-start justify-between">
-        <IconTile id={page} size="lg" />
-        <div className="flex gap-2">
+      <div className="flex items-center justify-between gap-6">
+        <h1 className="text-4xl font-bold tracking-[-0.03em] md:text-[44px] md:leading-[1.1]">{title}</h1>
+        <div className="flex shrink-0 gap-2">
           <button className={arrow} disabled={!prev} onClick={() => prev && go(prev[0])} aria-label={prev ? `Previous: ${prev[1]}` : "Previous"} title={prev?.[1]}>
             <ArrowLeft className="size-[18px]" />
           </button>
@@ -381,7 +377,6 @@ function Title({ title, lead }: { title: string; lead: ReactNode }) {
           </button>
         </div>
       </div>
-      <h1 className="mt-6 text-4xl font-bold tracking-[-0.03em] md:text-[44px] md:leading-[1.1]">{title}</h1>
       <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-neutral-500">{lead}</p>
     </div>
   );
@@ -407,34 +402,42 @@ function PillTabs<T extends string>({ value, onChange, options }: { value: T; on
 
 function Overview({ go }: { go: (id: PageId) => void }) {
   const steps = usePhotoOrderSteps();
+  const tiles: [string, string, PageId][] = [
+    ["Commerce-ready components", "Product cards, carousels, quantities, carts and confirmations live inside the conversation, not behind a link.", "product-card"],
+    ["Themeable to the token", "200+ CSS variables (and their native equivalents) cover every surface, from header to price pill.", "theming"],
+    ["Configurable experience", "Quick replies, welcome messages, voice, attachments and feedback switch on or off per brand.", "configuration"],
+    ["Built around real use cases", "Shopkeepers restock from a photo or a voice note; shoppers ask about a product without leaving the page.", "photo-order"],
+  ];
   return (
-    <>
+    // On desktop the whole page fits one screen (main's py-12 = 6rem): the
+    // phone scales to the space left under the title, nothing scrolls.
+    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
       <Title
         title="Chat SDK"
         lead="Yalo's conversational commerce chat, packaged to drop into any app or website (Web, Android, iOS, Flutter and React Native) and made yours with design tokens."
       />
-      <div className="grid items-start gap-10 xl:grid-cols-[380px_1fr]">
-        <PhoneFrame label="Live · order from a photo">
-          <ScriptedChat steps={steps} header={<ShopHeader />} />
-        </PhoneFrame>
-        <div className="grid gap-3">
-          {[
-            ["Commerce-ready components", "Product cards, carousels, quantities, carts and confirmations live inside the conversation, not behind a link.", "product-card"],
-            ["Themeable to the token", "200+ CSS variables (and their native equivalents) cover every surface, from header to price pill.", "theming"],
-            ["Configurable experience", "Quick replies, welcome messages, voice, attachments and feedback switch on or off per brand.", "configuration"],
-            ["Built around real use cases", "Shopkeepers restock from a photo or a voice note; shoppers ask about a product without leaving the page.", "photo-order"],
-          ].map(([t, d, link]) => (
-            <button key={t} onClick={() => go(link)} className="group rounded-xl border border-black/[0.07] bg-white p-5 text-left transition hover:border-black/15 hover:shadow-sm">
-              <p className="font-medium">{t}</p>
-              <p className="mt-1 text-sm leading-relaxed text-neutral-500">{d}</p>
-              <p className={`mt-3 text-[11px] text-neutral-400 group-hover:text-neutral-700 ${geistMono.className}`}>Explore →</p>
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="flex min-h-0 justify-center py-2">
+          <PhoneFrame fit label="Order from a photo">
+            {/* Static on purpose: an animated demo here pulls attention from the text. */}
+            <ScriptedChat still steps={steps} header={<ShopHeader />} />
+          </PhoneFrame>
+        </div>
+        <div className="grid min-h-0 content-start gap-3 sm:grid-cols-2 lg:overflow-y-auto">
+          {tiles.map(([t, d, link]) => (
+            <button key={t} onClick={() => go(link)} className="group flex flex-col rounded-[24px] bg-[#f6f6f7] p-5 text-left transition-colors hover:bg-[#f0f0f1]">
+              <span className="flex items-start justify-between gap-3">
+                <span className="text-[16px] font-semibold leading-snug tracking-[-0.01em]">{t}</span>
+                <ArrowRight className="mt-0.5 size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-800" />
+              </span>
+              <span className="mt-1.5 text-[14px] leading-relaxed text-neutral-500">{d}</span>
             </button>
           ))}
-          <div className="rounded-xl border border-black/[0.07] bg-white p-5">
-            <p className="font-medium">Platforms</p>
+          <div className="rounded-[24px] bg-[#f6f6f7] p-5 sm:col-span-2">
+            <p className="text-[16px] font-semibold tracking-[-0.01em]">Platforms</p>
             <div className={`mt-3 flex flex-wrap gap-2 text-[12px] ${geistMono.className}`}>
               {["Web · <script>", "Android · Compose", "iOS · SwiftUI", "Flutter", "React Native"].map((p) => (
-                <span key={p} className="rounded-md bg-neutral-100 px-2 py-1 text-neutral-700">
+                <span key={p} className="rounded-full bg-white px-3 py-1 text-neutral-700 ring-1 ring-black/[0.05]">
                   {p}
                 </span>
               ))}
@@ -442,14 +445,15 @@ function Overview({ go }: { go: (id: PageId) => void }) {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
 function Theming({ preset, setPreset, custom, setCustom, vars }: { preset: string; setPreset: (p: string) => void; custom: Custom; setCustom: (c: Custom) => void; vars: Record<string, string> }) {
   const c = content(useLang());
   return (
-    <>
+    // One screen on desktop, like Overview: the phone scales to fit.
+    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
       <Title
         title="Theming"
         lead={
@@ -458,8 +462,8 @@ function Theming({ preset, setPreset, custom, setCustom, vars }: { preset: strin
           </>
         }
       />
-      <div className="grid items-start gap-10 xl:grid-cols-[1fr_380px]">
-        <div className="flex flex-col gap-6">
+      <div className="grid min-h-0 flex-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-col gap-6 lg:overflow-y-auto">
           <Control label="Preset">
             <Seg value={preset} onChange={setPreset} options={Object.entries(PRESETS).map(([k, p]) => [k, p.label])} />
           </Control>
@@ -487,22 +491,24 @@ function Theming({ preset, setPreset, custom, setCustom, vars }: { preset: strin
             <Seg value={custom.radius ?? "default"} onChange={(v) => setCustom({ ...custom, radius: v as Custom["radius"] })} options={[["sharp", "Sharp"], ["default", "Default"], ["round", "Round"]]} />
           </Control>
         </div>
-        <PhoneFrame label="Preview">
-          <ChatWindow>
-            <ShopHeader />
-            <ChatBody>
-              <UserText text={c.photo.addAll} />
-              <AssistantProducts text={c.photo.read} products={c.groceries.slice(0, 2)} />
-              <ProductConfirmation title={c.photo.confirmTitle} body={c.photo.confirmBody} button={c.photo.confirmButton} footer={c.photo.goToCart} clicked />
-              <AssistantText text={c.voice.anythingElse} buttons={[{ text: c.voice.replies[0] }]} feedback />
-              <TypingDots />
-            </ChatBody>
-            <QuickRepliesBar replies={c.voice.replies} />
-            <ChatFooter />
-          </ChatWindow>
-        </PhoneFrame>
+        <div className="flex min-h-0 justify-center py-2">
+          <PhoneFrame fit label="Preview">
+            <ChatWindow>
+              <ShopHeader />
+              <ChatBody>
+                <UserText text={c.photo.addAll} />
+                <AssistantProducts text={c.photo.read} products={c.groceries.slice(0, 2)} />
+                <ProductConfirmation title={c.photo.confirmTitle} body={c.photo.confirmBody} button={c.photo.confirmButton} footer={c.photo.goToCart} clicked />
+                <AssistantText text={c.voice.anythingElse} buttons={[{ text: c.voice.replies[0] }]} feedback />
+                <TypingDots />
+              </ChatBody>
+              <QuickRepliesBar replies={c.voice.replies} />
+              <ChatFooter />
+            </ChatWindow>
+          </PhoneFrame>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -519,9 +525,10 @@ function Configuration() {
   welcomeMessageType: '${o.welcome}',${!o.watermark ? "\n  yaloWatermark: 'none'," : ""}${!o.feedback ? "\n  hideFeedbackButtons: true," : ""}${!o.voice ? "\n  hideVoiceButton: true," : ""}${!o.attachment ? "\n  hideAttachmentButton: true," : ""}
 });`;
   return (
-    <>
+    // One screen on desktop, like Overview: both phones scale to fit.
+    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
       <Title title="Configuration" lead="Each brand decides how the conversation behaves: where quick replies live, how the first message greets people, and which inputs are available." />
-      <div className="mb-8 flex flex-wrap gap-x-6 gap-y-3">
+      <div className="mb-6 flex shrink-0 flex-wrap gap-x-6 gap-y-3">
         <Control label="quickReplyType" mono>
           <Seg value={o.quickReplyType} onChange={(v) => set("quickReplyType", v)} options={[["modal", "modal"], ["inline", "inline"]]} />
         </Control>
@@ -535,8 +542,9 @@ function Configuration() {
           <Toggle label="Attachments" value={o.attachment} onChange={(v) => set("attachment", v)} />
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-8">
-        <PhoneFrame label="First message">
+      <div className="grid min-h-0 flex-1 gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="flex min-h-0 flex-wrap justify-center gap-6 lg:flex-nowrap">
+        <PhoneFrame fit label="First message">
           <ChatWindow>
             <ChatHeader title={c.shop} avatarTone="warm" watermark={o.watermark} />
             <ChatBody>
@@ -550,7 +558,7 @@ function Configuration() {
             <ChatFooter hideAttachment={!o.attachment} hideVoice={!o.voice} />
           </ChatWindow>
         </PhoneFrame>
-        <PhoneFrame label="In conversation">
+        <PhoneFrame fit label="In conversation">
           <ChatWindow>
             <ChatHeader title={c.shop} avatarTone="warm" watermark={o.watermark} />
             <ChatBody>
@@ -562,10 +570,11 @@ function Configuration() {
           </ChatWindow>
         </PhoneFrame>
       </div>
-      <div className="mt-8">
+      <div className="min-h-0 self-start overflow-auto lg:max-h-full">
         <Code title="index.html" code={code} />
       </div>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -573,14 +582,14 @@ function UseCaseLayout({ title, lead, flow, children }: { title: string; lead: s
   return (
     <>
       <Title title={title} lead={lead} />
-      <ol className="mb-8 flex flex-wrap items-center gap-2 text-[13px]">
+      <ol className="mb-5 flex flex-wrap items-center gap-2 text-[14px]">
         {flow.map((f, i) => (
           <li key={f} className="flex items-center gap-2">
-            <span className="rounded-full border border-black/10 bg-white px-3 py-1">
-              <span className={`mr-1.5 text-neutral-400 ${geistMono.className}`}>{i + 1}</span>
+            <span className="rounded-full bg-[#f2f2f3] px-3.5 py-1.5">
+              <span className="mr-1.5 text-neutral-400">{i + 1}</span>
               {f}
             </span>
-            {i < flow.length - 1 && <span className="text-neutral-300">→</span>}
+            {i < flow.length - 1 && <ArrowRight className="size-3.5 text-neutral-300" />}
           </li>
         ))}
       </ol>
@@ -597,7 +606,7 @@ function PhotoOrder() {
       lead="A shopkeeper snaps their handwritten restock list. The agent reads it, shows each product with quantities already filled in, and the order goes from cart to confirmation without leaving the chat."
       flow={["Photo of the list", "Products with quantities", "Add to cart", "Confirm order"]}
     >
-      <div className="flex justify-center">
+      <div className={`${STAGE} flex justify-center px-4 py-10 md:py-14`}>
         <PhoneFrame label="In-app · full screen">
           <ScriptedChat steps={steps} header={<ShopHeader />} />
         </PhoneFrame>
@@ -614,7 +623,7 @@ function VoiceOrder() {
       lead="Same order, different input: the shopkeeper sends a voice note. The agent shows what it understood, matches it to products, and asks if anything's missing before confirming."
       flow={["Voice note", "Transcript", "Matched products", "Anything else?", "Confirm order"]}
     >
-      <div className="flex justify-center">
+      <div className={`${STAGE} flex justify-center px-4 py-10 md:py-14`}>
         <PhoneFrame label="In-app · full screen">
           <ScriptedChat steps={steps} header={<ShopHeader />} />
         </PhoneFrame>
@@ -631,10 +640,12 @@ function ProductQuestions() {
       lead="On a department store's product page, the chat opens knowing what the shopper is looking at (openContext) and speaks first. Colors, availability and store pickup are answered in place."
       flow={["Opens with product context", "Other colors", "Store availability", "Hold in store"]}
     >
-      <BrowserFrame>
-        <ScriptedChat steps={steps} header={<StoreHeader />} />
-      </BrowserFrame>
-      <div className="mt-6">
+      <div className={`${STAGE} p-3 md:p-8`}>
+        <BrowserFrame>
+          <ScriptedChat steps={steps} header={<StoreHeader />} />
+        </BrowserFrame>
+      </div>
+      <div className="mt-3">
         <Code title="openContext" code={`openContext: { source: 'product-page', sku: 'VAL-TOTE-01' }`} />
       </div>
     </UseCaseLayout>

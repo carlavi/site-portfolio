@@ -187,7 +187,7 @@ function StoryInner({ channel, setChannel }: { channel: Channel; setChannel: (c:
   const ch = chapters[active];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+    <div className="grid gap-10 lg:grid-cols-[1fr_440px]">
       {/* Narrative */}
       <div className="order-2 lg:order-1">
         {chapters.map((c, i) => (
@@ -203,12 +203,12 @@ function StoryInner({ channel, setChannel }: { channel: Channel; setChannel: (c:
               <p className={`text-[12px] text-neutral-400 ${geistMono.className}`}>
                 {String(i + 1).padStart(2, "0")} · {c.kicker}
               </p>
-              <h3 className="mt-2 text-2xl font-semibold leading-snug tracking-tight md:text-[28px]">{c.title}</h3>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-neutral-500">{c.body}</p>
+              <h3 className="mt-2 text-2xl font-bold leading-snug tracking-[-0.02em] md:text-[28px]">{c.title}</h3>
+              <p className="mt-3 text-[16px] leading-relaxed text-neutral-500">{c.body}</p>
               <div className={`mt-5 flex flex-wrap gap-1.5 text-[11px] ${geistMono.className}`}>
-                <span className="rounded-md bg-[#2207f1]/[0.08] px-2 py-1 text-[#2207f1]">{c.component}</span>
+                <span className="rounded-full bg-[#2207f1]/[0.08] px-2.5 py-1 text-[#2207f1]">{c.component}</span>
                 {c.tokens.map((t) => (
-                  <span key={t} className="rounded-md bg-neutral-100 px-2 py-1 text-neutral-600">
+                  <span key={t} className="rounded-full bg-[#f2f2f3] px-2.5 py-1 text-neutral-600">
                     {t}
                   </span>
                 ))}
@@ -220,20 +220,20 @@ function StoryInner({ channel, setChannel }: { channel: Channel; setChannel: (c:
       </div>
 
       {/* Pinned phone */}
-      <div className="sticky top-14 z-10 order-1 self-start lg:top-20 lg:order-2">
-        <div className="flex flex-col items-center gap-3 bg-white/90 pb-3 pt-2 backdrop-blur lg:bg-transparent lg:pb-0 lg:pt-0 lg:backdrop-blur-none">
-          <div className="inline-flex rounded-lg bg-black/[0.05] p-0.5">
+      <div className="sticky top-0 z-10 order-1 self-start lg:top-8 lg:order-2">
+        <div className="flex flex-col items-center gap-3 bg-white/90 pb-3 pt-2 backdrop-blur lg:rounded-[24px] lg:bg-[#f6f6f7] lg:p-6 lg:backdrop-blur-none">
+          <div className="inline-flex rounded-full bg-black/[0.05] p-1">
             {(["photo", "voice", "text"] as Channel[]).map((k) => (
               <button
                 key={k}
                 onClick={() => setChannel(k)}
-                className={`rounded-md px-3 py-1 text-[13px] capitalize transition-colors ${channel === k ? "bg-white font-medium text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-800"}`}
+                className={`rounded-full px-3.5 py-1 text-[13px] capitalize transition-colors ${channel === k ? "bg-white font-medium text-neutral-900 shadow-sm" : "text-neutral-500 hover:text-neutral-800"}`}
               >
                 {k}
               </button>
             ))}
           </div>
-          <div className="h-[46vh] w-[380px] max-w-full overflow-hidden rounded-[2.4rem] border border-black/10 bg-white p-1.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.25)] lg:h-[min(740px,calc(100vh-9rem))]">
+          <div className="h-[46vh] w-[380px] max-w-full overflow-hidden rounded-[2.4rem] bg-white p-1.5 ring-1 ring-black/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_24px_48px_-16px_rgba(0,0,0,0.16)] lg:h-[min(720px,calc(100vh-12rem))]">
             <div className="h-full w-full overflow-hidden rounded-[2rem]">
               <ChatWindow>
                 <ShopHeader />
