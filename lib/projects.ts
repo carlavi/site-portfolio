@@ -106,6 +106,8 @@ export type Project = {
   overview?: string;
   gallery?: GallerySection[];
   conclusion?: { heading: string; body: string; link?: { href: string; label: string } };
+  // Black pill button under the Overview text (e.g. a link to a live demo); opens in a new tab.
+  overviewCta?: { label: string; href: string };
   // When set, replaces the default full-bleed `hero` with a colored container
   // holding one or more inset phone/screen images (e.g. a twin-phone showcase).
   // `gradient` overrides the solid `bg` swatch with a raw CSS background-image
@@ -427,24 +429,37 @@ export const projects: Project[] = [
     slug: "yalo-sdk",
     hidden: true,
     number: "07",
-    name: "Yalo SDK",
+    name: "Yalo Chat SDK",
     coverSpan: "full",
-    title: "Yalo SDK",
+    title: "Yalo Chat SDK",
     tags: [],
     year: "TBD",
     description: "",
     meta: {
       client: "Yalo",
-      role: "TBD",
-      year: "TBD",
+      role: "Senior Product Designer · Yalo",
+      // No dates yet — the header line shows just the role.
+      year: "",
     },
     sections: [],
-    overview: "Overview coming soon.",
-    gallery: [{ type: "image", alt: "Yalo SDK placeholder" }],
-    conclusion: {
-      heading: "Coming soon",
-      body: "Conclusion coming soon.",
-    },
+    overview: "Yalo Chat SDK started as a project for a consumer packaged goods (CPG) company looking to bring conversational ordering into its retailer app.\n\nI led the experience design, from defining initial use cases to interaction patterns, component behaviors, and theming. We built on patterns already adopted across Yalo's customer experiences, turning them into **a reusable system for different brands and platforms.**",
+    overviewCta: { label: "View SDK playground", href: "/sdk-playground" },
+    gallery: [
+      { type: "image", alt: "Yalo Chat SDK placeholder" },
+      {
+        type: "text",
+        heading: "Rethinking conversational commerce",
+        title: "Familiarity over novelty",
+        body: "We designed for retailers already familiar with WhatsApp, often using lower- or mid-range phones with unreliable connectivity. Rather than introducing new interaction patterns, we built on experiences they already knew.\n\nWe prioritized **ordering through photos of shopping lists, voice, and text**, alongside interactive product cards, quantity controls, promotions, and contextual suggestions to make ordering easier.",
+      },
+      { type: "image", alt: "Ordering through photos, voice and text (placeholder)" },
+      {
+        type: "text",
+        heading: "Building for flexibility",
+        title: "A system, not a collection of components",
+        body: "I designed a **reusable component library** spanning messaging, rich media, feedback states, and commerce interactions, defining consistent behaviors, variants, and theming options that could adapt to different brands and use cases.",
+      },
+    ],
   },
   {
     slug: "yalocode",

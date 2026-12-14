@@ -39,7 +39,9 @@ export function Navbar({ className = "" }: { className?: string }) {
   return (
     <header className={`relative z-10 w-full flex items-center justify-between py-4 md:py-6 ${className}`}>
       <FadeUp delay={0}>
-        <Link href="/" className="block text-[0.9625rem] font-semibold leading-[1.05]">
+        {/* Name hidden for now (kept invisible so the nav stays right-aligned);
+            a logo asset will replace it. */}
+        <Link href="/" className="invisible block text-[0.9625rem] font-semibold leading-[1.05]" aria-hidden tabIndex={-1}>
           Carla
           <br />
           Vivani

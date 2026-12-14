@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ChartLine, Component, MessageCircle, MessageSquare, ScanLine, Split } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChartLine, Component, MessageCircle, MessageSquare, ScanLine, Split } from "lucide-react";
 import { notFound } from "next/navigation";
 import { FadeUp } from "@/components/fade-up";
 import { Navbar } from "@/components/navbar";
@@ -600,9 +600,9 @@ export default async function ProjectPage({
     notFound();
   }
 
-  const { title, hero, heroCaption, heroFrame, heroLayers, homeHoverReveal, meta, sections, pageTheme, overview, gallery, conclusion } = project;
+  const { title, hero, heroCaption, heroFrame, heroLayers, homeHoverReveal, meta, sections, pageTheme, overview, overviewCta, gallery, conclusion } = project;
   const isDark = pageTheme === "dark";
-  const usesNewTemplate = Boolean(overview && gallery && conclusion);
+  const usesNewTemplate = Boolean(overview && gallery);
   const { prev, next } = getAdjacentProjects(slug);
 
   return (
@@ -728,7 +728,7 @@ export default async function ProjectPage({
               {/* Title */}
               <FadeUp delay={80} className="w-full mb-8">
                 <h1 className="text-3xl font-bold mb-2 leading-snug" style={{ color: "var(--foreground)" }}>{title}</h1>
-                <p className="text-sm text-muted-foreground">{meta.year} · {meta.role}</p>
+                <p className="text-sm text-muted-foreground">{[meta.year, meta.role].filter(Boolean).join(" · ")}</p>
               </FadeUp>
 
               {/* Overview */}
@@ -740,6 +740,18 @@ export default async function ProjectPage({
                       <p key={i}>{formatInline(p)}</p>
                     ))}
                   </div>
+                  {overviewCta && (
+                    <Button
+                      size="lg"
+                      render={<a href={overviewCta.href} target="_blank" rel="noopener noreferrer" />}
+                      nativeButton={false}
+                      className="mt-8 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
+                    >
+                      {overviewCta.label}
+                      <ArrowUpRight />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </Button>
+                  )}
                 </div>
               </FadeUp>
 
@@ -752,7 +764,8 @@ export default async function ProjectPage({
                 ))}
               </div>
 
-              {/* Conclusion */}
+              {/* Conclusion (optional) */}
+              {conclusion && (
               <FadeUp delay={0} className={`${TEXT_WIDTH} py-8 md:py-12 pb-8`}>
                 <h2 className="text-sm text-muted-foreground/70 mb-3">{conclusion!.heading}</h2>
                 <div className="flex flex-col gap-4 text-base leading-relaxed text-foreground">
@@ -768,6 +781,7 @@ export default async function ProjectPage({
                   </div>
                 )}
               </FadeUp>
+              )}
             </>
           ) : (
             <>
