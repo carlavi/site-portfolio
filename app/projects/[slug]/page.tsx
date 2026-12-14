@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, ChartLine, Component, MessageCircle, MessageSquare, ScanLine, Split } from "lucide-react";
 import { notFound } from "next/navigation";
 import { FadeUp } from "@/components/fade-up";
+import { RotatingLines } from "@/components/rotating-lines";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -605,6 +606,108 @@ export default async function ProjectPage({
   const usesNewTemplate = Boolean(overview && gallery);
   const { prev, next } = getAdjacentProjects(slug);
 
+  // Header: "Helia: Give your plants a voice" → eyebrow "Helia" + headline.
+  const [eyebrow, headline] = title.includes(": ")
+    ? [title.slice(0, title.indexOf(": ")), title.slice(title.indexOf(": ") + 2)]
+    : [project.name.split(": ")[0], title];
+
+  const heroBlock = (
+    <>
+    {/* Hero */}
+    <FadeUp
+      delay={0}
+      className={`relative w-full rounded-2xl overflow-hidden mb-10 aspect-[16/9] ${heroFrame && heroFrame.images.length > 1 ? "flex items-center justify-center gap-6 p-8 sm:gap-10 sm:p-12" : ""}`}
+      style={
+        heroFrame?.gradient
+          ? { backgroundImage: heroFrame.gradient, border: heroFrame.noBorder ? "none" : FRAME_BORDER[heroFrame.bg] }
+          : heroFrame && heroFrame.images.length > 1
+            ? { backgroundColor: FRAME_BG[heroFrame.bg], border: FRAME_BORDER[heroFrame.bg] }
+            : undefined
+      }
+    >
+      {heroLayers ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-6">
+          <div className="relative w-1/2 aspect-[882/497] animate-breathe-soft">
+            <Image src={heroLayers.bg} alt="" fill className="object-contain" priority />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="relative w-[29%] aspect-square animate-breathe">
+                <Image src={heroLayers.fg} alt={title} fill className="object-contain" priority />
+              </div>
+            </div>
+          </div>
+          {heroLayers.caption && (
+            <p className="text-shimmer text-sm font-light">{heroLayers.caption}</p>
+          )}
+        </div>
+      ) : heroFrame ? (
+        heroFrame.images.length === 1 ? (
+          // Single pre-composed asset (e.g. a flat PNG with the phones
+          // already laid out) — fill the frame edge to edge.
+          heroFrame.images[0].src ? (
+            <Image src={heroFrame.images[0].src} alt={heroFrame.images[0].alt} fill className="object-contain" priority />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center px-8">
+              <span className="text-sm text-center" style={{ color: FRAME_TEXT[heroFrame.bg] }}>{heroFrame.images[0].alt}</span>
+            </div>
+          )
+        ) : (
+          heroFrame.images.map((img, i) => (
+            <div key={i} className="relative h-full aspect-[9/19] shrink-0">
+              {img.src ? (
+                <Image src={img.src} alt={img.alt} fill className="object-contain" priority={i === 0} />
+              ) : (
+                <div
+                  className="absolute inset-0 flex items-center justify-center rounded-2xl border"
+                  style={{ borderColor: FRAME_TEXT[heroFrame.bg] + "40" }}
+                >
+                  <span className="text-xs text-center px-3" style={{ color: FRAME_TEXT[heroFrame.bg] }}>{img.alt}</span>
+                </div>
+              )}
+            </div>
+          ))
+        )
+      ) : hero ? (
+        hero.endsWith(".webm") || hero.endsWith(".mp4") ? (
+          <>
+            <video
+              src={hero}
+              className={`absolute inset-0 w-full h-full object-cover ${homeHoverReveal ? "sm:scale-[1.15]" : ""}`}
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
+            {homeHoverReveal && <div className="absolute inset-0 bg-black/[0.08]" />}
+            {homeHoverReveal && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 sm:gap-6">
+                <div className="relative h-[75px] w-[75px] sm:h-[104px] sm:w-[104px] animate-spin-slow-static">
+                  <Image src={homeHoverReveal.sun} alt="" fill className="object-contain" />
+                </div>
+                <div className="relative h-[30px] w-[125px] sm:h-[43px] sm:w-[173px]">
+                  <Image src={homeHoverReveal.wordmarkMobile} alt={title} fill className="object-contain" />
+                </div>
+              </div>
+            )}
+          </>
+        ) : hero.endsWith(".svg") ? (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="relative w-[34%] aspect-square">
+              <Image src={hero} alt={title} fill className="object-contain" priority />
+            </div>
+          </div>
+        ) : (
+          <Image src={hero} alt={title} fill className="object-cover" priority />
+        )
+      ) : (
+        <div className="absolute inset-0 bg-secondary" />
+      )}
+    </FadeUp>
+    {heroCaption && (
+      <p className="-mt-7 mb-10 text-xs text-right text-muted-foreground">{heroCaption}</p>
+    )}
+    </>
+  );
+
   return (
     <div
       className={`relative flex-1 flex flex-col${isDark ? " dark" : ""}`}
@@ -630,130 +733,45 @@ export default async function ProjectPage({
             </Link>
           </FadeUp>
 
-          {/* Hero */}
-          <FadeUp
-            delay={0}
-            className={`relative w-full rounded-2xl overflow-hidden mb-10 aspect-[16/9] ${heroFrame && heroFrame.images.length > 1 ? "flex items-center justify-center gap-6 p-8 sm:gap-10 sm:p-12" : ""}`}
-            style={
-              heroFrame?.gradient
-                ? { backgroundImage: heroFrame.gradient, border: heroFrame.noBorder ? "none" : FRAME_BORDER[heroFrame.bg] }
-                : heroFrame && heroFrame.images.length > 1
-                  ? { backgroundColor: FRAME_BG[heroFrame.bg], border: FRAME_BORDER[heroFrame.bg] }
-                  : undefined
-            }
-          >
-            {heroLayers ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-6">
-                <div className="relative w-1/2 aspect-[882/497] animate-breathe-soft">
-                  <Image src={heroLayers.bg} alt="" fill className="object-contain" priority />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="relative w-[29%] aspect-square animate-breathe">
-                      <Image src={heroLayers.fg} alt={title} fill className="object-contain" priority />
-                    </div>
-                  </div>
-                </div>
-                {heroLayers.caption && (
-                  <p className="text-shimmer text-sm font-light">{heroLayers.caption}</p>
-                )}
-              </div>
-            ) : heroFrame ? (
-              heroFrame.images.length === 1 ? (
-                // Single pre-composed asset (e.g. a flat PNG with the phones
-                // already laid out) — fill the frame edge to edge.
-                heroFrame.images[0].src ? (
-                  <Image src={heroFrame.images[0].src} alt={heroFrame.images[0].alt} fill className="object-contain" priority />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center px-8">
-                    <span className="text-sm text-center" style={{ color: FRAME_TEXT[heroFrame.bg] }}>{heroFrame.images[0].alt}</span>
-                  </div>
-                )
-              ) : (
-                heroFrame.images.map((img, i) => (
-                  <div key={i} className="relative h-full aspect-[9/19] shrink-0">
-                    {img.src ? (
-                      <Image src={img.src} alt={img.alt} fill className="object-contain" priority={i === 0} />
-                    ) : (
-                      <div
-                        className="absolute inset-0 flex items-center justify-center rounded-2xl border"
-                        style={{ borderColor: FRAME_TEXT[heroFrame.bg] + "40" }}
-                      >
-                        <span className="text-xs text-center px-3" style={{ color: FRAME_TEXT[heroFrame.bg] }}>{img.alt}</span>
-                      </div>
-                    )}
-                  </div>
-                ))
-              )
-            ) : hero ? (
-              hero.endsWith(".webm") || hero.endsWith(".mp4") ? (
-                <>
-                  <video
-                    src={hero}
-                    className={`absolute inset-0 w-full h-full object-cover ${homeHoverReveal ? "sm:scale-[1.15]" : ""}`}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                  />
-                  {homeHoverReveal && <div className="absolute inset-0 bg-black/[0.08]" />}
-                  {homeHoverReveal && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 sm:gap-6">
-                      <div className="relative h-[75px] w-[75px] sm:h-[104px] sm:w-[104px] animate-spin-slow-static">
-                        <Image src={homeHoverReveal.sun} alt="" fill className="object-contain" />
-                      </div>
-                      <div className="relative h-[30px] w-[125px] sm:h-[43px] sm:w-[173px]">
-                        <Image src={homeHoverReveal.wordmarkMobile} alt={title} fill className="object-contain" />
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : hero.endsWith(".svg") ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="relative w-[34%] aspect-square">
-                    <Image src={hero} alt={title} fill className="object-contain" priority />
-                  </div>
-                </div>
-              ) : (
-                <Image src={hero} alt={title} fill className="object-cover" priority />
-              )
-            ) : (
-              <div className="absolute inset-0 bg-secondary" />
-            )}
-          </FadeUp>
-          {heroCaption && (
-            <p className="-mt-7 mb-10 text-xs text-right text-muted-foreground">{heroCaption}</p>
-          )}
+          {!usesNewTemplate && heroBlock}
 
           {usesNewTemplate ? (
             <>
-              {/* Title */}
-              <FadeUp delay={80} className="w-full mb-8">
-                <h1 className="text-3xl font-bold mb-2 leading-snug" style={{ color: "var(--foreground)" }}>{title}</h1>
-                <p className="text-sm text-muted-foreground">{[meta.year, meta.role].filter(Boolean).join(" · ")}</p>
+              {/* Header: centered eyebrow + headline, a short divider, then the overview */}
+              <FadeUp delay={80} className="mx-auto mt-8 mb-10 flex max-w-xl flex-col items-center text-center md:mt-16">
+                {eyebrow !== headline && (
+                  <p className="text-[13px] font-medium uppercase tracking-[0.2em] text-foreground">{eyebrow}</p>
+                )}
+                <h1 className="mt-2 text-2xl font-bold leading-snug tracking-[-0.02em] text-foreground md:text-[28px]">{headline}</h1>
+                {(meta.year || meta.role) && (
+                  // Date and role share one line, crossfading (prototyped in /playground).
+                  <RotatingLines lines={[meta.year, meta.role].filter(Boolean)} className="mt-3 text-sm text-muted-foreground" />
+                )}
+                <span className="mt-8 h-px w-16 bg-foreground/25" aria-hidden />
               </FadeUp>
 
-              {/* Overview */}
-              <FadeUp delay={160} className="flex md:justify-end mb-14">
-                <div className="w-full md:w-3/5 py-8 md:py-12">
-                  <h2 className="text-sm text-muted-foreground/70 mb-3">Overview</h2>
-                  <div className="flex flex-col gap-4 text-base leading-relaxed text-foreground">
-                    {overview!.split("\n\n").map((p, i) => (
-                      <p key={i}>{formatInline(p)}</p>
-                    ))}
-                  </div>
-                  {overviewCta && (
-                    <Button
-                      size="lg"
-                      render={<a href={overviewCta.href} target="_blank" rel="noopener noreferrer" />}
-                      nativeButton={false}
-                      className="mt-8 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
-                    >
-                      {overviewCta.label}
-                      <ArrowUpRight />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </Button>
-                  )}
+              <FadeUp delay={160} className="mx-auto mb-16 max-w-xl md:mb-20">
+                <div className="flex flex-col gap-5 text-[17px] leading-relaxed text-foreground">
+                  {overview!.split("\n\n").map((p, i) => (
+                    <p key={i}>{formatInline(p)}</p>
+                  ))}
                 </div>
+                {overviewCta && (
+                  <Button
+                    size="lg"
+                    render={<a href={overviewCta.href} target="_blank" rel="noopener noreferrer" />}
+                    nativeButton={false}
+                    className="mt-8 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
+                  >
+                    {overviewCta.label}
+                    <ArrowUpRight />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </Button>
+                )}
               </FadeUp>
+
+              {/* Hero, after the text (skipped when the project has none) */}
+              {(hero || heroFrame || heroLayers) && heroBlock}
 
               {/* Gallery */}
               <div className="flex flex-col gap-8 mb-14">

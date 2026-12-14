@@ -13,6 +13,7 @@ import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { GlassExploration } from "@/components/glass-exploration";
 import { AgentBuilderDiagram } from "@/components/agent-builder-diagram";
 import { ProjectGallery } from "@/components/project-gallery";
+import { RotatingLines } from "@/components/rotating-lines";
 import { visibleProjects as projects } from "@/lib/projects";
 import { CASE_STUDY_WIDTH, HOME_WIDTH } from "@/lib/layout";
 
@@ -28,6 +29,17 @@ export default function Playground() {
         </div>
       </div>
       <main className="relative z-10 flex-1 flex flex-col items-center gap-20 py-16 md:py-20">
+        <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
+          <h2 className="text-sm text-muted-foreground/70 text-center">
+            Case study header: fecha y rol en una sola línea, crossfade suave (~6.5 s por línea)
+          </h2>
+          <div className="flex flex-col items-center text-center">
+            <p className="text-[13px] font-medium uppercase tracking-[0.2em] text-foreground">YaloCode</p>
+            <h1 className="mt-2 text-2xl font-bold leading-snug tracking-[-0.02em] text-foreground md:text-[28px]">Making everyone a builder</h1>
+            <RotatingLines lines={["February 2026 - July 2026", "Senior Product Designer"]} className="mt-3 text-sm text-muted-foreground" />
+            <span className="mt-8 h-px w-16 bg-foreground/25" aria-hidden />
+          </div>
+        </section>
         <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-4 px-4`}>
           <h2 className="text-sm text-muted-foreground/70 text-center">
             YaloCode mobile — industry selection (para mockup). Pantalla completa: /yalocode-ui/mobile-industry

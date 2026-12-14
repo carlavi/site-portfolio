@@ -3,6 +3,7 @@ import Image from "next/image";
 import { FadeUp } from "@/components/fade-up";
 import { LandIn } from "@/components/land-in";
 import { ReveriToggle } from "@/components/reveri-toggle";
+import { SdkHomeCover } from "@/components/sdk/home-cover";
 import { type Project } from "@/lib/projects";
 
 function Tile({ project, aspect, lift = false }: { project: Project; aspect: string; lift?: boolean }) {
@@ -15,19 +16,19 @@ function Tile({ project, aspect, lift = false }: { project: Project; aspect: str
     <Link href={`/projects/${project.slug}`} className="group block flex-1">
       <div
         className={`relative ${aspect} ${isDark || homeCardTransparent ? "" : "bg-secondary"} rounded-2xl overflow-hidden ${lift ? "card-lift" : ""}`}
-        style={isDark ? { backgroundColor: "#141414" } : homeCardBg ? { backgroundColor: homeCardBg } : undefined}
+        style={isDark ? { backgroundColor: "#141414" } : homeCardBg ? { backgroundColor: homeCardBg } : homeCardTransparent ? { backgroundColor: "#f1f1f1" } : undefined}
       >
         {homeCustom ? (
           <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: homeCustom.bg }}>
-            <ReveriToggle />
+            {homeCustom.component === "sdk-cover" ? <SdkHomeCover /> : <ReveriToggle />}
           </div>
         ) : heroLayers && !homeThumb ? (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="relative w-[91%] aspect-[882/497] animate-breathe-soft">
-              <Image src={heroLayers.bg} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
+              <Image src={heroLayers.bg} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-contain" />
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="relative w-[29%] aspect-square animate-breathe">
-                  <Image src={heroLayers.fg} alt={project.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
+                  <Image src={heroLayers.fg} alt={project.name} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-contain" />
                 </div>
               </div>
             </div>
@@ -48,10 +49,10 @@ function Tile({ project, aspect, lift = false }: { project: Project; aspect: str
             // Transparent mockup (e.g. a phone/laptop PNG): shrunk and
             // contained so it's never cropped.
             <div className="absolute inset-0 scale-[0.8625]">
-              <Image src={media} alt={project.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
+              <Image src={media} alt={project.name} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-contain" />
             </div>
           ) : (
-            <Image src={media} alt={project.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+            <Image src={media} alt={project.name} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
           )
         ) : null}
         {homeBadge && (
@@ -60,7 +61,7 @@ function Tile({ project, aspect, lift = false }: { project: Project; aspect: str
               className="relative w-[34%] aspect-[166/62] animate-fade-pulse"
               style={{ filter: "drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25))" }}
             >
-              <Image src={homeBadge} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain" />
+              <Image src={homeBadge} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-contain" />
             </div>
           </div>
         )}
@@ -72,10 +73,10 @@ function Tile({ project, aspect, lift = false }: { project: Project; aspect: str
   );
 }
 
-// Masonry: cycling aspect ratios give the columns their staggered, variable heights.
-const ASPECTS = ["aspect-[4/5]", "aspect-square", "aspect-[3/4]", "aspect-[5/4]", "aspect-[4/5]", "aspect-[1/1]"];
-
-const COLUMNS = 3;
+// Regular grid: every card the same size, two per row, so each project's work
+// has room to read.
+const ASPECT = "aspect-[5/4]";
+const COLUMNS = 2;
 
 export function ProjectGallery({
   projects,
@@ -85,46 +86,36 @@ export function ProjectGallery({
   // "land": shopify.design-style reveal (cards settle from enlarged/below) + springy hover lift. Prototyped in /playground.
   motion?: "fade" | "land";
 }) {
-  // Deal projects round-robin into columns so the order reads left → right.
-  // Below lg the columns become `contents` and `order` restores the original sequence in a plain grid.
-  const columns = Array.from({ length: COLUMNS }, (_, c) =>
-    projects.map((project, i) => ({ project, i })).filter(({ i }) => i % COLUMNS === c),
-  );
-
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex gap-6 md:gap-8">
-      {columns.map((column, c) => (
-        <div key={c} className="contents lg:flex lg:flex-1 lg:flex-col lg:gap-8">
-          {column.map(({ project, i }) =>
-            motion === "land" ? (
-              <LandIn
-                key={project.slug}
-                immediate={i < COLUMNS}
-                delay={i < COLUMNS ? 200 + c * 60 : c * 60}
-                seed={c * 7 + Math.floor(i / COLUMNS) * 13}
-                className="min-w-0"
-                style={{ order: i }}
-              >
-                <Tile project={project} aspect={ASPECTS[i % ASPECTS.length]} lift />
-              </LandIn>
-            ) : (
-              <FadeUp
-                key={project.slug}
-                // First row peeks above the fold, so it plays right after the hero on load;
-                // the rest rise in on scroll, staggered by column.
-                immediate={i < COLUMNS}
-                delay={i < COLUMNS ? 200 + c * 80 : c * 80}
-                offset={i < COLUMNS ? 16 : 40}
-                duration={i < COLUMNS ? 0.5 : 0.7}
-                className="min-w-0"
-                style={{ order: i }}
-              >
-                <Tile project={project} aspect={ASPECTS[i % ASPECTS.length]} />
-              </FadeUp>
-            ),
-          )}
-        </div>
-      ))}
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8">
+      {projects.map((project, i) => {
+        const c = i % COLUMNS;
+        const firstRow = i < COLUMNS;
+        return motion === "land" ? (
+          <LandIn
+            key={project.slug}
+            immediate={firstRow}
+            delay={firstRow ? 200 + c * 60 : c * 60}
+            seed={c * 7 + Math.floor(i / COLUMNS) * 13}
+            className="min-w-0"
+          >
+            <Tile project={project} aspect={ASPECT} lift />
+          </LandIn>
+        ) : (
+          <FadeUp
+            key={project.slug}
+            // First row peeks above the fold, so it plays right after the hero on load;
+            // the rest rise in on scroll, staggered by column.
+            immediate={firstRow}
+            delay={firstRow ? 200 + c * 80 : c * 80}
+            offset={firstRow ? 16 : 40}
+            duration={firstRow ? 0.5 : 0.7}
+            className="min-w-0"
+          >
+            <Tile project={project} aspect={ASPECT} />
+          </FadeUp>
+        );
+      })}
     </div>
   );
 }

@@ -29,8 +29,9 @@ export default function Home() {
             />
             <FadeUp delay={500} className="mt-8 md:mt-10">
               <p className="max-w-xl mx-auto text-[0.9rem] md:text-base leading-relaxed" style={{ color: "var(--foreground)" }}>
-                I&rsquo;m a product designer based in México with 8+ years of experience across fintech, SaaS, and startups. I work from early
-                product ideas to launch, turning complex problems into clear, thoughtful experiences.
+                I&rsquo;m a senior product designer based in Mexico with 8+ years of experience across fintech, SaaS, and startups. My work sits
+                at the intersection of product strategy and design, with a particular interest in understanding what to build, why, and how to
+                make it work.
               </p>
             </FadeUp>
           </section>

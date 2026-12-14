@@ -144,7 +144,7 @@ export type Project = {
   homeHoverColor?: { color: string };
   // Replaces the Home card's media with a live component (centered on `bg`)
   // reused from the case study — e.g. Reveri's animated Talk/Listen toggle.
-  homeCustom?: { component: "reveri-toggle"; bg: string };
+  homeCustom?: { component: "reveri-toggle" | "sdk-cover"; bg: string };
   // Home card video zoom (default 1.15 on sm+, 1 below) and the card fill
   // shown around it when scaled under 1 — match it to the video's own bg.
   homeVideoScale?: number;
@@ -175,7 +175,7 @@ export const projects: Project[] = [
     meta: {
       client: "Co-Founder",
       role: "Product Builder",
-      year: "January 2026 – Present",
+      year: "January 2026 - Present",
     },
     sections: [],
     overview: "Helia started with a simple question: **what if plants could talk?** We created a plant care app that combines identification, curated guidance, and conversation to make everyday care feel more personal and approachable.\n\nAs co-founder and product designer, I've shaped Helia from early concept to a live iOS and Android product, working across product strategy, research, interaction design, brand, frontend implementation, pricing, and growth.\n\nWhat began as an experiment using emerging AI tools to make plant care feel more personal has grown into a live product with over 1,000 users, a 71% activation rate, and a place in Stage 2 of 500 Global's selection process.",
@@ -297,7 +297,7 @@ export const projects: Project[] = [
     meta: {
       client: "Co-Founder",
       role: "Co-founder, Product & Design",
-      year: "January 2026 – Present",
+      year: "January 2026 - Present",
     },
     sections: [],
     overview: "Helia started with a simple idea: what if plants could talk? My husband & I built an AI-powered plant care app that helps people identify plants, understand their health, and get personalized guidance through conversation.\n\nAs co-founder, I've worked across the product lifecycle, from strategy and research to UX, visual design, frontend development, and growth. Building Helia has meant making decisions not just about how the product works, but what to prioritize and how to make it sustainable.\n\nWith over 1,000 registered users and a 70% activation rate across iOS and Android, we've learned that helping people discover value is only the first challenge. Giving them a reason to return is the next.",
@@ -425,12 +425,13 @@ export const projects: Project[] = [
     },
   },
   {
-    // Placeholder — real hero, copy and gallery still pending.
+    // Live on Home. Case study gallery images are still placeholders.
     slug: "yalo-sdk",
-    hidden: true,
     number: "07",
     name: "Yalo Chat SDK",
     coverSpan: "full",
+    // Live composition: a real SDK product card wired to the Yalo logo.
+    homeCustom: { component: "sdk-cover", bg: "#f1f1f1" },
     title: "Yalo Chat SDK",
     tags: [],
     year: "TBD",
@@ -477,7 +478,7 @@ export const projects: Project[] = [
     meta: {
       client: "Yalo",
       role: "Senior Product Designer",
-      year: "February 2026 – July 2026",
+      year: "February 2026 - July 2026",
     },
     sections: [],
     overview: "YaloCode started as an internal hackathon experiment with an ambitious goal: make Yalo's platform accessible to the teams responsible for building and delivering conversational agents, without requiring deep technical expertise.\n\nI joined after the initial prototype and worked across the product experience, from end-to-end workflows and information architecture to interaction patterns and agent behavior. I also translated production best practices into reusable skills and contributed directly to frontend implementation.\n\nBy July 2026, YaloCode had become a shared workspace for Sales, Customer Success, Conversational Design, Engineering, and external implementation partners. It was used by around 80% of the company, with a 4.5/5 CSAT, while WhatsApp agent delivery had gone from as much as six months to under two weeks.",
@@ -584,7 +585,7 @@ export const projects: Project[] = [
     meta: {
       client: "Reveri",
       role: "Senior Product Designer",
-      year: "March 2025 – June 2025",
+      year: "March 2025 - June 2025",
       tools: ["Figma", "ChatGPT", "Bolt"],
     },
     sections: [
@@ -782,7 +783,7 @@ export const projects: Project[] = [
     meta: {
       client: "Nubank México",
       role: "Product Designer, Transactions",
-      year: "July 2021 – June 2023",
+      year: "July 2021 - June 2023",
     },
     sections: [],
     overview: "When Nubank expanded its banking product in Mexico, the work went beyond adapting an existing experience to a new market. Different financial habits, local infrastructure, regulation, and expectations around money meant that many of the patterns built for Brazil needed to be reconsidered.\n\nI joined as one of the first designers on the Cuenta Nu team, working closely with a Design Lead, Content Design, UX Research, Product, and Engineering. As part of the Transactions team, I focused on transfers, credit card payments, account transparency, and the systems connecting debit and credit experiences. Over two years, I helped shape some of the core banking journeys that supported Cuenta Nu's launch in Mexico, while contributing to the patterns and shared logic the product needed as it grew.",
