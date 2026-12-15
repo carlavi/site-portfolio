@@ -611,6 +611,10 @@ export default async function ProjectPage({
     ? [title.slice(0, title.indexOf(": ")), title.slice(title.indexOf(": ") + 2)]
     : [project.name.split(": ")[0], title];
 
+  const hasHero = Boolean(hero || heroFrame || heroLayers);
+  const overviewParas = overview ? overview.split("\n\n") : [];
+  const overviewRest = hasHero ? overviewParas.slice(1) : overviewParas;
+
   const heroBlock = (
     <>
     {/* Hero */}
@@ -738,7 +742,7 @@ export default async function ProjectPage({
           {usesNewTemplate ? (
             <>
               {/* Header: centered eyebrow + headline, a short divider, then the overview */}
-              <FadeUp delay={80} className="mx-auto mt-8 mb-10 flex max-w-xl flex-col items-center text-center md:mt-16">
+              <FadeUp delay={80} className="mx-auto mt-2 mb-8 flex max-w-xl flex-col items-center text-center md:mt-4">
                 {eyebrow !== headline && (
                   <p className="text-[13px] font-medium uppercase tracking-[0.2em] text-foreground">{eyebrow}</p>
                 )}
@@ -747,12 +751,23 @@ export default async function ProjectPage({
                   // Date and role share one line, crossfading (prototyped in /playground).
                   <RotatingLines lines={[meta.year, meta.role].filter(Boolean)} className="mt-3 text-sm text-muted-foreground" />
                 )}
-                <span className="mt-8 h-px w-16 bg-foreground/25" aria-hidden />
+                <span className="mt-6 h-px w-16 bg-foreground/25" aria-hidden />
               </FadeUp>
 
-              <FadeUp delay={160} className="mx-auto mb-16 max-w-xl md:mb-20">
+              {/* With a hero, only the lead paragraph sits above it so part of the
+                  image shows above the fold; the rest of the overview follows. */}
+              {hasHero && (
+                <FadeUp delay={160} className="mx-auto mb-10 max-w-xl text-[17px] leading-relaxed text-foreground">
+                  <p>{formatInline(overviewParas[0])}</p>
+                </FadeUp>
+              )}
+
+              {hasHero && heroBlock}
+
+              {(overviewRest.length > 0 || overviewCta) && (
+              <FadeUp delay={hasHero ? 0 : 160} className="mx-auto mb-16 max-w-xl md:mb-20">
                 <div className="flex flex-col gap-5 text-[17px] leading-relaxed text-foreground">
-                  {overview!.split("\n\n").map((p, i) => (
+                  {overviewRest.map((p, i) => (
                     <p key={i}>{formatInline(p)}</p>
                   ))}
                 </div>
@@ -761,7 +776,7 @@ export default async function ProjectPage({
                     size="lg"
                     render={<a href={overviewCta.href} target="_blank" rel="noopener noreferrer" />}
                     nativeButton={false}
-                    className="mt-8 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
+                    className={`${overviewRest.length ? "mt-8" : ""} rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800`}
                   >
                     {overviewCta.label}
                     <ArrowUpRight />
@@ -769,9 +784,7 @@ export default async function ProjectPage({
                   </Button>
                 )}
               </FadeUp>
-
-              {/* Hero, after the text (skipped when the project has none) */}
-              {(hero || heroFrame || heroLayers) && heroBlock}
+              )}
 
               {/* Gallery */}
               <div className="flex flex-col gap-8 mb-14">
