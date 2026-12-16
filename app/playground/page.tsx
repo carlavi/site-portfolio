@@ -15,6 +15,8 @@ import { AgentBuilderDiagram } from "@/components/agent-builder-diagram";
 import { ProjectGallery } from "@/components/project-gallery";
 import { RotatingLines } from "@/components/rotating-lines";
 import { HelloTitleDemo } from "@/components/sdk/hello-title-demo";
+import { PipaOrb } from "@/components/sdk/pipa-orb";
+import { HeroConversation, HeroProductLists } from "@/components/sdk/hero-explorations";
 import { visibleProjects as projects } from "@/lib/projects";
 import { CASE_STUDY_WIDTH, HOME_WIDTH } from "@/lib/layout";
 
@@ -30,6 +32,34 @@ export default function Playground() {
         </div>
       </div>
       <main className="relative z-10 flex-1 flex flex-col items-center gap-20 py-16 md:py-20">
+        <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
+          <h2 className="text-sm text-muted-foreground/70 text-center">PIPA: avatar orb (tamaños y en el header del chat)</h2>
+          <div className="flex w-full flex-col items-center gap-10 rounded-[24px] px-8 py-12" style={{ background: "#FFFCF8", boxShadow: "inset 0 0 0 1px #E8DCCB" }}>
+            <div className="flex items-end gap-10">
+              {[160, 96, 48, 32].map((size) => (
+                <div key={size} className="flex flex-col items-center gap-3">
+                  <PipaOrb style={{ width: size }} />
+                  <span className="text-[12px]" style={{ color: "#71685E" }}>{size}px</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex w-[380px] max-w-full items-center gap-3 rounded-[20px] px-4 py-3" style={{ background: "#F6F1E8", boxShadow: "inset 0 -1px 0 #E8DCCB", color: "#24221F" }}>
+              <PipaOrb style={{ width: 44 }} />
+              <div className="flex flex-col leading-tight">
+                <span className="text-[18px] font-bold">PIPA</span>
+                <span className="text-[12px]" style={{ color: "#71685E" }}>By <b>Yalo</b></span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
+          <h2 className="text-sm text-muted-foreground/70 text-center">Yalo Chat SDK hero · v1: conversación en un marco de vidrio</h2>
+          <HeroConversation />
+        </section>
+        <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
+          <h2 className="text-sm text-muted-foreground/70 text-center">Yalo Chat SDK hero · v2: 3 product lists, los productos van cambiando</h2>
+          <HeroProductLists />
+        </section>
         <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
           <h2 className="text-sm text-muted-foreground/70 text-center">
             Chat SDK Overview: el título llega como mensaje y se transforma en el h1

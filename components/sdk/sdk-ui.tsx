@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { caveat } from "@/lib/fonts";
 import s from "./sdk.module.css";
+import { PipaOrb } from "./pipa-orb";
 
 // React recreation of Yalo's Web Chat SDK components (web-sdk/src/ui in
 // github.com/yalochat/chat-sdk). Structure and behavior mirror the Lit
@@ -111,8 +112,22 @@ export function Surface({ children, className = "", style }: { children: ReactNo
   );
 }
 
-export function Avatar({ className, tone = "blue" }: { className: string; tone?: "blue" | "warm" | "dark" }) {
+export type AvatarTone = "blue" | "warm" | "dark" | "pipa" | "maison";
+
+export function Avatar({ className, tone = "blue" }: { className: string; tone?: AvatarTone }) {
   // Stand-in for the channel image the integrator passes in.
+  // PIPA, the showcase's demo brand: its animated orb.
+  if (tone === "pipa") return <PipaOrb className={className} />;
+  // Maison, the web demo store: a black disc with a small sparkle.
+  if (tone === "maison")
+    return (
+      <span className={className} style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#141414", color: "#fff" }}>
+        <svg viewBox="0 0 24 24" width="52%" height="52%" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+          <path d="M10 3.5 11.6 8.4 16.5 10 11.6 11.6 10 16.5 8.4 11.6 3.5 10 8.4 8.4Z" />
+          <path d="M17.5 14.5 18.2 16.3 20 17 18.2 17.7 17.5 19.5 16.8 17.7 15 17 16.8 16.3Z" />
+        </svg>
+      </span>
+    );
   const bg = {
     blue: "radial-gradient(circle at 35% 30%, #ffffff 0%, #c9d6ff 35%, #8ea2f5 70%, #6c7fe0 100%)",
     warm: "radial-gradient(circle at 35% 30%, #fff7e6 0%, #ffd79a 40%, #f2a65a 75%, #d9773a 100%)",
@@ -132,7 +147,7 @@ export function ChatHeader({
   title: string;
   status?: string;
   avatar?: boolean;
-  avatarTone?: "blue" | "warm" | "dark";
+  avatarTone?: AvatarTone;
   watermark?: boolean;
   closeButton?: boolean;
 }) {
@@ -305,12 +320,12 @@ export function QuickRepliesBar({ replies, onReply }: { replies: string[]; onRep
   );
 }
 
-export function WelcomeVertical({ text, replies, onReply, tone }: { text: string; replies: string[]; onReply?: (r: string) => void; tone?: "blue" | "warm" | "dark" }) {
+export function WelcomeVertical({ text, replies, onReply, tone }: { text: string; replies: string[]; onReply?: (r: string) => void; tone?: AvatarTone }) {
   return (
     <div className={s.welcome}>
       <Avatar className={s.welcomeImage} tone={tone} />
       <div className={s.assistantBubble}>
-        <p className={s.assistantText} style={{ padding: 0 }}>
+        <p className={s.assistantText} style={{ padding: 0, whiteSpace: "pre-line" }}>
           {md(text)}
         </p>
       </div>
@@ -370,7 +385,7 @@ function Waveform({ progress = 0 }: { progress?: number }) {
   return (
     <div className={s.waveform}>
       {AMPS.map((a, i) => (
-        <span key={i} className={`${s.waveBar} ${i / AMPS.length < progress ? s.waveBarPlayed : ""}`} style={{ height: `${a * 100}%` }} />
+        <span key={i} className={`${s.waveBar} ${i / AMPS.length < progress ? s.waveBarPlayed : ""}`} style={{ height: `${Math.round(a * 1000) / 10}%` }} />
       ))}
     </div>
   );
@@ -525,7 +540,8 @@ export function ProductCard({
 
   return (
     <div className={`${s.card} ${layout === "horizontal" ? s.cardHorizontal : s.cardVertical}`}>
-      <div className={s.imageWrap}>
+      {/* Real product images sit on the card itself; only the placeholder gets the gray well. */}
+      <div className={s.imageWrap} style={product.image ? { background: "transparent" } : undefined}>
         {product.image ? <div style={{ width: "100%", height: "100%", minHeight: "5rem", background: product.image }} /> : <div className={s.placeholder} />}
       </div>
       <div className={s.info}>

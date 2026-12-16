@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Avatar } from "./sdk-ui";
+import { PipaOrb } from "./pipa-orb";
 import s from "./hello-title.module.css";
 
 type Phase = "typing" | "message" | "morph" | "done";
@@ -79,7 +79,7 @@ export function HelloTitle({
       >
         <span className={s.title} aria-hidden>
           <span className={s.avatar}>
-            <Avatar className="size-full" />
+            <PipaOrb className="size-full" />
           </span>
           <span className={s.bubble}>
             <span className={s.dots}>

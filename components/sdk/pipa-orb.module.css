@@ -1,0 +1,97 @@
+/* PIPA orb: two blurred conic gradients turning in opposite directions
+   inside a forest-green sphere, plus a drifting light and a glass
+   highlight. Colors only ever sit next to their neighbors on the wheel
+   (forest → mint → butter → coral → cream), so the blend stays luminous
+   instead of going muddy. Sizes are container units: it scales from a
+   32px avatar to a 160px hero without retuning. */
+
+.orb {
+  container-type: size;
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #286044;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.swirl,
+.counter,
+.light {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.swirl {
+  inset: -25%;
+  background: conic-gradient(
+    from 0deg,
+    #286044 0deg,
+    #3d8f63 50deg,
+    #9fd8b2 105deg,
+    #f6c65d 160deg,
+    #f2946a 200deg,
+    #fbe9d2 235deg,
+    #73c093 290deg,
+    #286044 360deg
+  );
+  filter: blur(9cqw);
+  animation: spin 9s linear infinite;
+}
+
+.counter {
+  inset: -15%;
+  background: conic-gradient(
+    from 140deg,
+    transparent 0deg,
+    rgb(159 216 178 / 0.7) 70deg,
+    transparent 150deg,
+    rgb(251 233 210 / 0.6) 220deg,
+    transparent 290deg
+  );
+  filter: blur(7cqw);
+  animation: spin 14s linear infinite reverse;
+}
+
+/* A soft light that drifts, so the orb never looks like a flat loop. */
+.light {
+  width: 55%;
+  height: 50%;
+  left: 18%;
+  top: 14%;
+  background: radial-gradient(circle, rgb(255 252 244 / 0.75), rgb(255 252 244 / 0) 70%);
+  filter: blur(4cqw);
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+/* Glass: specular highlight up top, gentle darker rim. */
+.gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(42% 28% at 38% 18%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 70%),
+    radial-gradient(circle at 50% 50%, transparent 60%, rgb(16 48 32 / 0.3) 100%);
+  box-shadow: inset 0 0 0 0.7cqw rgb(255 255 255 / 0.2);
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(14cqw, 8cqw) scale(0.85); }
+  100% { transform: translate(-6cqw, 18cqw) scale(1.1); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .swirl, .counter, .light { animation: none; }
+}

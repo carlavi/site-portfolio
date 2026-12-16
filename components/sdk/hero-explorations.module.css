@@ -1,0 +1,63 @@
+/* "Liquid glass": a translucent, blurred, slightly saturated layer with a
+   bright top edge and a soft inner glow, so it reads as a pane of glass
+   over the gradient rather than a flat translucent box. */
+/* No position here: each use sets its own (relative/absolute) so the
+   ::before highlight has a containing block. */
+.glass {
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.26) 0%, rgb(255 255 255 / 0.08) 55%, rgb(255 255 255 / 0.14) 100%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.38);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 24px rgb(255 255 255 / 0.08),
+    0 30px 60px -24px rgb(0 0 0 / 0.5);
+}
+/* Specular highlight along the top-left edge. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 60% at 15% 0%, rgb(255 255 255 / 0.35), transparent 55%);
+  mix-blend-mode: soft-light;
+}
+
+/* Content runs off the bottom of the hero and dissolves. */
+.fadeBottom {
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.18em;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.swapIn {
+  animation: swapIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes swapIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret, .swapIn { animation: none; }
+}
+
+/* Frosted, mostly white glass for controls that sit over busy content. */
+.glassLight {
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.62));
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}

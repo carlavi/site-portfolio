@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { geistMono, inter } from "@/lib/fonts";
+import { dmSans, geistMono, inter } from "@/lib/fonts";
 import { SdkShowcase } from "@/components/sdk/showcase";
 
 // Hidden playground — not linked from nav. Recreates Yalo's Chat SDK UI so
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SdkPlaygroundPage() {
   return (
-    <div className={`${inter.variable} ${geistMono.variable} min-h-screen bg-white text-neutral-900`}>
+    <div className={`${inter.variable} ${dmSans.variable} ${geistMono.variable} min-h-screen bg-white text-neutral-900`}>
       {/* The SDK renders its icons with Material Symbols Outlined, loaded by the host page */}
       <link
         rel="stylesheet"

@@ -3,11 +3,15 @@ import type { Lang, Product } from "./sdk-ui";
 // Example content for the Chat SDK showcase, in English (default) and
 // Spanish. Brands, products and prices are illustrative.
 
+// PIPA packaging: transparent PNGs, shown straight on the card.
+const pack = (name: string) => `url(/images/pipa/${name}.png) 50% 35% / contain no-repeat`;
+
 const IMG = {
-  cookies: "linear-gradient(135deg, #f4dcb3 0%, #d9a86c 100%)",
-  cola: "linear-gradient(135deg, #e85d4a 0%, #a3241a 100%)",
-  chips: "linear-gradient(135deg, #ffe08a 0%, #f2b33d 100%)",
-  water: "linear-gradient(135deg, #d6ecfa 0%, #8cc4ec 100%)",
+  cookies: pack("cookies"),
+  cola: pack("cola"),
+  chips: pack("chips"),
+  water: pack("water"),
+  coffee: pack("coffee"),
   juice: "linear-gradient(135deg, #ffd07a 0%, #ff9a3c 100%)",
   camel: "radial-gradient(circle at 40% 35%, #e3b98a 0%, #b9824f 60%, #8a5a32 100%)",
   black: "radial-gradient(circle at 40% 35%, #5a5a5a 0%, #2a2a2a 60%, #111 100%)",
@@ -22,6 +26,13 @@ export function content(lang: Lang) {
     { name: en ? "Cola soda 20 oz" : "Refresco de cola 600 ml", price: en ? 21.5 : 312, subunits: 24, unitName: en ? "case" : "caja", subunitName: en ? "bottle" : "botella", unitsAdded: 3, image: IMG.cola },
     { name: en ? "Sea salt potato chips" : "Papas fritas sal de mar", price: en ? 13.75 : 198, subunits: 10, unitName: en ? "box" : "caja", subunitName: en ? "bag" : "bolsa", unitsAdded: 1, image: IMG.chips },
     { name: en ? "Still water 1 L" : "Agua natural 1 L", price: en ? 10.8 : 156, subunits: 12, unitName: en ? "pack" : "paquete", subunitName: en ? "bottle" : "botella", unitsAdded: 2, image: IMG.water },
+  ];
+
+  // The full PIPA catalog: the photo order's four products plus iced coffee,
+  // for the product list and carousel pages.
+  const catalog: Product[] = [
+    ...groceries,
+    { name: en ? "Iced coffee 300 ml" : "Café frío 300 ml", price: en ? 19.2 : 276, salePrice: en ? 16.8 : 240, subunits: 6, unitName: en ? "pack" : "paquete", subunitName: en ? "bottle" : "botella", unitsAdded: 1, image: IMG.coffee },
   ];
 
   const voiceOrder: Product[] = [
@@ -43,9 +54,10 @@ export function content(lang: Lang) {
 
   return {
     groceries,
+    catalog,
     voiceOrder,
     bags,
-    shop: en ? "Express Wholesale" : "Abarrotes Express",
+    shop: "PIPA",
     store: "Maison",
 
     photo: {
@@ -106,7 +118,7 @@ export function content(lang: Lang) {
     },
 
     welcome: {
-      text: en ? "Hi! I'm the **Express Wholesale** assistant. How can I help today?" : "¡Hola! Soy el asistente de **Abarrotes Express**. ¿En qué te ayudo hoy?",
+      text: en ? "**Hi there! I'm Pipa.**\nReady to restock your store?" : "**¡Hola! Soy Pipa.**\n¿Surtimos tu tienda?",
       replies: en ? ["Place an order", "See promotions", "Track my order"] : ["Hacer un pedido", "Ver promociones", "Rastrear mi pedido"],
     },
   };

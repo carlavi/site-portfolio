@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroConversation, PhotoAndWebPair, UseCasePair, WebProductQuestion } from "@/components/sdk/hero-explorations";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, ChartLine, Component, MessageCircle, MessageSquare, ScanLine, Split } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -517,11 +518,23 @@ function renderGallerySection(section: GallerySection, index: number) {
       if (section.component === "agent-builder-diagram") {
         return <AgentBuilderDiagram key={index} />;
       }
+      if (section.component === "sdk-hero") {
+        return <HeroConversation key={index} />;
+      }
+      if (section.component === "sdk-use-cases") {
+        return <UseCasePair key={index} />;
+      }
+      if (section.component === "sdk-web") {
+        return <WebProductQuestion key={index} />;
+      }
+      if (section.component === "sdk-photo-web") {
+        return <PhotoAndWebPair key={index} />;
+      }
       return null;
     case "text":
       return (
         <section key={index} className={`${TEXT_WIDTH} py-8 md:py-12`}>
-          <h2 className="text-sm text-muted-foreground/70 mb-3">{section.heading}</h2>
+          {section.heading && <h2 className="text-sm text-muted-foreground/70 mb-3">{section.heading}</h2>}
           {section.title && <p className="text-2xl md:text-3xl font-semibold leading-snug tracking-tight text-foreground mb-6 whitespace-pre-line">{section.title}</p>}
           <div className="flex flex-col gap-4 text-base leading-relaxed text-foreground">
             {section.body.split("\n\n").map((p, i) =>
@@ -532,6 +545,17 @@ function renderGallerySection(section: GallerySection, index: number) {
               ),
             )}
           </div>
+          {section.cta && (
+            <Button
+              size="lg"
+              render={<a href={section.cta.href} target="_blank" rel="noopener noreferrer" />}
+              nativeButton={false}
+              className="mt-8 rounded-full bg-neutral-900 px-5 text-white hover:bg-neutral-800"
+            >
+              {section.cta.label}
+              <ArrowUpRight />
+            </Button>
+          )}
         </section>
       );
     case "highlights":

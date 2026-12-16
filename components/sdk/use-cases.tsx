@@ -266,7 +266,7 @@ export function useProductQuestionSteps(): Step[] {
 
 export function ShopHeader() {
   const c = content(useLang());
-  return <ChatHeader title={c.shop} avatarTone="warm" />;
+  return <ChatHeader title={c.shop} avatarTone="pipa" />;
 }
 
 export function StoreHeader() {

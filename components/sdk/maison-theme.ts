@@ -1,0 +1,57 @@
+// Maison: the demo department store for the web (floating popup) example.
+// Quiet luxury: white surfaces, charcoal type, champagne user bubbles and
+// thin gold-outlined suggestions, near-square corners. Variables follow
+// web-sdk/doc/theming.md.
+//
+// Palette: ivory #F7F6F3 · white #FFFFFF · ink #141414 · stone #6E6A64
+// line #E6E2DA · champagne #EFE2C4 · gold #C6A15B
+
+export const MAISON_VARS: Record<string, string> = {
+  "--yalo-chat-background": "#F7F6F3",
+  "--yalo-chat-font": "var(--font-inter), 'Inter', sans-serif",
+  "--yalo-chat-corner-radius": "4px",
+  "--yalo-chat-column-item-space": "14px",
+  "--yalo-chat-row-item-space": "8px",
+  "--yalo-chat-header-background": "#FFFFFF",
+  "--yalo-chat-header-color": "#141414",
+  "--yalo-chat-header-padding": "14px 18px",
+  "--yalo-chat-header-title-font-size": "1rem",
+  "--yalo-chat-header-title-font-weight": "500",
+  "--yalo-chat-header-watermark-color": "#6E6A64",
+  "--yalo-chat-header-border-bottom": "1px solid #E6E2DA",
+  "--yalo-chat-close-btn-color": "#141414",
+  "--yalo-chat-user-message-background": "#EFE2C4",
+  "--yalo-chat-user-message-color": "#141414",
+  "--yalo-chat-user-message-border-radius": "4px",
+  "--yalo-chat-user-message-font-size": "0.9375rem",
+  "--yalo-chat-bubble-padding": "12px 16px",
+  "--yalo-chat-assistant-message-color": "#141414",
+  "--yalo-chat-assistant-message-background": "#FFFFFF",
+  "--yalo-chat-assistant-message-border": "1px solid #E6E2DA",
+  "--yalo-chat-assistant-message-border-radius": "4px",
+  "--yalo-chat-assistant-message-font-size": "0.9375rem",
+  "--yalo-chat-assistant-message-padding": "0",
+  "--yalo-chat-assistant-message-bubble-padding": "12px 16px",
+  "--yalo-chat-quick-replies-chip-background": "transparent",
+  "--yalo-chat-quick-replies-chip-color": "#141414",
+  "--yalo-chat-quick-replies-chip-border-color": "#C6A15B",
+  "--yalo-chat-quick-replies-chip-border-radius": "2px",
+  "--yalo-chat-quick-replies-chip-padding": "9px 14px",
+  "--yalo-chat-quick-replies-chip-hover-background": "#F5EEDD",
+  "--yalo-chat-quick-replies-chip-font-size": "0.875rem",
+  "--yalo-chat-footer-padding": "14px 16px",
+  "--yalo-chat-footer-border-top": "1px solid #E6E2DA",
+  "--yalo-chat-form-background": "#FFFFFF",
+  "--yalo-chat-form-border": "1px solid #E6E2DA",
+  "--yalo-chat-form-border-radius": "2px",
+  "--yalo-chat-form-padding": "5px 5px 5px 4px",
+  "--yalo-chat-input-border": "none",
+  "--yalo-chat-input-padding": "8px 10px",
+  "--yalo-chat-input-font-size": "15px",
+  "--yalo-chat-input-placeholder-color": "#8C877F",
+  "--yalo-chat-send-btn-background": "transparent",
+  "--yalo-chat-send-btn-color": "#8C877F",
+  "--yalo-chat-action-button-size": "40px",
+  "--yalo-chat-dot-color": "#141414",
+  "--yalo-chat-spinner-color": "#141414",
+};

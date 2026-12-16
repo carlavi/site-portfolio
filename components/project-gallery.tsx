@@ -3,7 +3,7 @@ import Image from "next/image";
 import { FadeUp } from "@/components/fade-up";
 import { LandIn } from "@/components/land-in";
 import { ReveriToggle } from "@/components/reveri-toggle";
-import { SdkHomeCover } from "@/components/sdk/home-cover";
+import { HeroConversation } from "@/components/sdk/hero-explorations";
 import { type Project } from "@/lib/projects";
 
 function Tile({ project, aspect, lift = false }: { project: Project; aspect: string; lift?: boolean }) {
@@ -20,7 +20,7 @@ function Tile({ project, aspect, lift = false }: { project: Project; aspect: str
       >
         {homeCustom ? (
           <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: homeCustom.bg }}>
-            {homeCustom.component === "sdk-cover" ? <SdkHomeCover /> : <ReveriToggle />}
+            {homeCustom.component === "sdk-cover" ? <HeroConversation cover /> : <ReveriToggle />}
           </div>
         ) : heroLayers && !homeThumb ? (
           <div className="absolute inset-0 flex items-center justify-center">

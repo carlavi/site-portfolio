@@ -59,7 +59,7 @@ export type GallerySection =
   // background, and (for chat-gallery) an interactive switcher.
   // `heading`/`body` render as a left-aligned title + paragraphs above the
   // component, same visual weight as the page's Overview/Conclusion.
-  | { type: "custom"; component: "chat-gallery" | "agent-builder-diagram"; heading?: string; title?: string; body?: string }
+  | { type: "custom"; component: "chat-gallery" | "agent-builder-diagram" | "sdk-hero" | "sdk-use-cases" | "sdk-web" | "sdk-photo-web"; heading?: string; title?: string; body?: string }
   // Text-only block: a heading + intro line, then a row of numbered
   // highlights (eyebrow / title / body), e.g. "Project at a glance".
   // `cards`: each highlight sits in its own soft gray card with a mono
@@ -71,7 +71,7 @@ export type GallerySection =
   // Text-only block between media: small label, a title, then paragraphs
   // (split on blank lines, `**bold**` supported; a paragraph starting with
   // "### " renders as a subheading).
-  | { type: "text"; heading: string; title?: string; body: string };
+  | { type: "text"; heading?: string; title?: string; body: string; cta?: { label: string; href: string } };
 
 // Background options for `frame`/`frame-pair` gallery sections and `heroFrame`.
 // `indigo`/`charcoal` are Reveri's brand shades — kept distinct from `purple`
@@ -443,28 +443,22 @@ export const projects: Project[] = [
       year: "",
     },
     sections: [],
-    overview: "Yalo Chat SDK started as a project for a consumer packaged goods (CPG) company looking to bring conversational ordering into its retailer app.\n\nI led the experience design, from defining initial use cases to interaction patterns, component behaviors, and theming. We built on patterns already adopted across Yalo's customer experiences, turning them into **a reusable system for different brands and platforms.**",
+    overview: "Yalo Chat SDK is a white-label solution designed to help implementation teams launch conversational commerce experiences faster across different brands and platforms, without building each experience from scratch.\n\nI led the experience design, from defining the initial use cases to interaction patterns, component behaviors, and theming.",
     overviewCta: { label: "View SDK playground", href: "/sdk-playground" },
     gallery: [
-      { type: "image", src: "/images/yalo-sdk/gradient-bg.png", alt: "Yalo Chat SDK" },
+      // Live hero: a real SDK chat in a glass frame over gradient-bg.png.
+      { type: "custom", component: "sdk-hero" },
       {
         type: "text",
-        heading: "Rethinking conversational commerce",
-        title: "Familiarity over novelty",
-        body: "We designed for retailers already familiar with WhatsApp, often using lower- or mid-range phones with unreliable connectivity. Rather than introducing new interaction patterns, we built on experiences they already knew.\n\nWe prioritized **ordering through photos of shopping lists, voice, and text**, alongside interactive product cards, quantity controls, promotions, and contextual suggestions to make ordering easier.",
+        title: "Designing for different commerce contexts",
+        body: "For store owners, we focused on making restocking easier through familiar interactions: photos of handwritten lists, voice messages, and text.\n\nFor online shoppers, we brought product-related conversations directly into the shopping experience, allowing them to explore options and ask questions without leaving the product page.\n\nBoth experiences were built on the same system, with components and interaction patterns that could adapt to different brands and platforms.",
       },
-      {
-        type: "image-pair",
-        images: [
-          { alt: "Ordering from a photo (placeholder)" },
-          { alt: "Ordering by voice and text (placeholder)" },
-        ],
-      },
+      { type: "custom", component: "sdk-photo-web" },
       {
         type: "text",
-        heading: "Building for flexibility",
-        title: "A system, not a collection of components",
-        body: "I designed a **reusable component library** spanning messaging, rich media, feedback states, and commerce interactions, defining consistent behaviors, variants, and theming options that could adapt to different brands and use cases.",
+        title: "Building for flexibility",
+        body: "The SDK was designed from the start as a white-label solution, allowing implementation teams to adapt the experience to different brands without having to build it from scratch.\n\nI designed a **reusable component library** covering messaging, rich media, feedback states, and commerce interactions, with consistent behaviors, configurable features, and customizable design tokens.\n\nThis allowed teams to focus on the specific needs of each customer while building on an existing set of components and interaction patterns.",
+        cta: { label: "View SDK playground", href: "/sdk-playground" },
       },
     ],
   },

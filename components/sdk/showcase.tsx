@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,11 +19,9 @@ import {
   MessagesSquare,
   Mic,
   Package,
-  Palette,
   PanelTop,
   RectangleHorizontal,
   Reply,
-  Settings2,
   ShoppingBag,
   Tag,
   TextCursorInput,
@@ -37,10 +35,8 @@ import {
   AssistantProducts,
   AssistantText,
   AssistantVideo,
-  ChatBody,
   ChatFooter,
   ChatHeader,
-  ChatWindow,
   Feedback,
   InlineChips,
   LangProvider,
@@ -61,6 +57,7 @@ import {
 } from "./sdk-ui";
 import { OrderingStory } from "./story";
 import { HelloTitle } from "./hello-title";
+import { PIPA_VARS } from "./pipa-theme";
 import {
   BrowserFrame,
   PhoneFrame,
@@ -76,99 +73,15 @@ import {
 // live previews first, tokens second. Showcase UI in English; the chat
 // examples default to English with a Spanish switch. Hidden page.
 
-/* ================= Theme presets & editor ================= */
+/* ================= Theme ================= */
 
-const PRESETS: Record<string, { label: string; vars: Record<string, string> }> = {
-  default: { label: "SDK default", vars: {} },
-  docs: {
-    // web-sdk/doc/theming.md → "Full theming example", verbatim.
-    label: "Docs example",
-    vars: {
-      "--yalo-chat-send-btn-background": "#6200ee",
-      "--yalo-chat-send-btn-color": "#ffffff",
-      "--yalo-chat-header-background": "#6200ee",
-      "--yalo-chat-header-color": "#ffffff",
-      "--yalo-chat-close-btn-color": "#ffffff",
-      "--yalo-chat-font": "var(--font-inter), 'Inter', sans-serif",
-      "--yalo-chat-input-font-size": "14px",
-      "--yalo-chat-corner-radius": "16px",
-      "--yalo-chat-input-border-radius": "8px",
-      "--yalo-chat-spinner-color": "#6200ee",
-      "--yalo-chat-dot-color": "#6200ee",
-      "--yalo-chat-waveform-color": "#6200ee",
-    },
-  },
-};
-
-const FONTS: [string, string, string][] = [
-  ["system", "System", "sans-serif"],
-  ["inter", "Inter", "var(--font-inter), 'Inter', sans-serif"],
-  ["satoshi", "Satoshi", "var(--font-satoshi), sans-serif"],
-  ["serif", "Serif", "Georgia, 'Times New Roman', serif"],
-  ["mono", "Mono", "var(--font-geist-mono), monospace"],
-];
-
-const SWATCHES = ["#2207f1", "#6200ee", "#0E3B2E", "#E4572E", "#111111", "#0B7A75"];
-
-type Custom = { brand?: string; headerStyle?: "light" | "brand"; font?: string; radius?: "sharp" | "default" | "round" };
-
-function buildVars(preset: string, c: Custom): Record<string, string> {
-  const v: Record<string, string> = { ...PRESETS[preset].vars };
-  if (c.brand) {
-    const b = c.brand;
-    Object.assign(v, {
-      "--yalo-chat-send-btn-background": b,
-      "--yalo-chat-dot-color": b,
-      "--yalo-chat-spinner-color": b,
-      "--yalo-chat-waveform-color": b,
-      "--yalo-chat-link-button-color": b,
-      "--yalo-chat-product-message-expand-color": b,
-      "--yalo-chat-user-message-background": `color-mix(in srgb, ${b} 9%, white)`,
-      "--yalo-chat-buttons-selected-background": b,
-      "--yalo-chat-buttons-selected-color": "#ffffff",
-      "--yalo-chat-numeric-button-hover-background": `color-mix(in srgb, ${b} 10%, transparent)`,
-    });
-  }
-  if (c.headerStyle === "brand") {
-    const b = c.brand ?? v["--yalo-chat-send-btn-background"] ?? "#2207f1";
-    Object.assign(v, {
-      "--yalo-chat-header-background": b,
-      "--yalo-chat-header-color": "#ffffff",
-      "--yalo-chat-close-btn-color": "#ffffff",
-      "--yalo-chat-header-watermark-color": "rgba(255,255,255,0.72)",
-    });
-  } else if (c.headerStyle === "light") {
-    for (const k of ["--yalo-chat-header-background", "--yalo-chat-header-color", "--yalo-chat-close-btn-color", "--yalo-chat-header-watermark-color"]) delete v[k];
-  }
-  if (c.font) v["--yalo-chat-font"] = FONTS.find((f) => f[0] === c.font)![2];
-  if (c.radius === "sharp")
-    Object.assign(v, {
-      "--yalo-chat-corner-radius": "4px",
-      "--yalo-chat-user-message-border-radius": "6px 6px 2px 6px",
-      "--yalo-chat-input-border-radius": "6px",
-      "--yalo-chat-product-message-card-radius": "6px",
-      "--yalo-chat-quick-replies-chip-border-radius": "6px",
-      "--yalo-chat-buttons-border-radius": "4px",
-      "--yalo-chat-product-card-button-border-radius": "4px",
-      "--yalo-chat-product-confirmation-button-border-radius": "4px",
-    });
-  if (c.radius === "round")
-    Object.assign(v, {
-      "--yalo-chat-corner-radius": "24px",
-      "--yalo-chat-user-message-border-radius": "22px 22px 6px 22px",
-      "--yalo-chat-product-message-card-radius": "22px",
-      "--yalo-chat-buttons-border-radius": "999px",
-      "--yalo-chat-product-card-button-border-radius": "999px",
-      "--yalo-chat-product-confirmation-button-border-radius": "999px",
-    });
-  return v;
-}
+// Every page shows the chat in PIPA, the showcase's demo brand (see pipa-theme.ts).
 
 /* ================= Navigation ================= */
 
 type PageId = string;
 const NAV: { group: string; items: [PageId, string][] }[] = [
-  { group: "Getting started", items: [["overview", "Overview"], ["theming", "Theming"], ["configuration", "Configuration"]] },
+  { group: "Getting started", items: [["overview", "Overview"]] },
   { group: "Use cases", items: [["ordering-story", "Ordering, step by step"], ["photo-order", "Order from a photo"], ["voice-order", "Order from a voice note"], ["product-questions", "Product questions"]] },
   {
     group: "Components",
@@ -196,8 +109,6 @@ const ALL = NAV.flatMap((g) => g.items);
 
 const ICONS: Record<PageId, LucideIcon> = {
   overview: LayoutGrid,
-  theming: Palette,
-  configuration: Settings2,
   header: PanelTop,
   messages: MessagesSquare,
   buttons: RectangleHorizontal,
@@ -239,14 +150,15 @@ function IconTile({ id }: { id: PageId }) {
 export function SdkShowcase() {
   const [page, setPage] = useState<PageId>("overview");
   const [lang, setLang] = useState<Lang>("en");
-  const [preset, setPreset] = useState("default");
-  const [custom, setCustom] = useState<Custom>({});
-  const vars = useMemo(() => buildVars(preset, custom), [preset, custom]);
 
-  // Deep-linkable: #theming, #product-card, …
+  // Deep-linkable: #photo-order, #product-card, …
   useEffect(() => {
     const fromHash = () => {
-      const h = window.location.hash.slice(1);
+      const raw = window.location.hash.slice(1);
+      // Old links to pages that were removed (theming and configuration now
+      // live in the official docs) land on the Overview.
+      const h = ["theming", "configuration", "customization"].includes(raw) ? "overview" : raw;
+      if (h !== raw) history.replaceState(null, "", `#${h}`);
       if (ALL.some(([id]) => id === h)) setPage(h);
     };
     fromHash();
@@ -318,8 +230,8 @@ export function SdkShowcase() {
               ))}
             </select>
 
-            <div style={vars as CSSProperties} className="mx-auto max-w-[980px]">
-              <Page id={page} go={go} preset={preset} setPreset={(p) => { setPreset(p); setCustom({}); }} custom={custom} setCustom={setCustom} vars={vars} />
+            <div style={PIPA_VARS as CSSProperties} className="mx-auto max-w-[980px]">
+              <Page id={page} go={go} />
             </div>
           </main>
         </div>
@@ -331,14 +243,10 @@ export function SdkShowcase() {
 
 /* ================= Pages ================= */
 
-function Page(props: { id: PageId; go: (id: PageId) => void; preset: string; setPreset: (p: string) => void; custom: Custom; setCustom: (c: Custom) => void; vars: Record<string, string> }) {
+function Page(props: { id: PageId; go: (id: PageId) => void }) {
   switch (props.id) {
     case "overview":
       return <Overview go={props.go} />;
-    case "theming":
-      return <Theming {...props} />;
-    case "configuration":
-      return <Configuration />;
     case "ordering-story":
       return (
         <>
@@ -403,12 +311,29 @@ function PillTabs<T extends string>({ value, onChange, options }: { value: T; on
 }
 
 const PLATFORMS = ["Web", "Android", "iOS", "Flutter", "React Native"];
+// Official docs on GitHub (web SDK): theming guide and the client options.
+const DOCS = {
+  theming: "https://github.com/yalochat/chat-sdk/blob/main/web-sdk/doc/theming.md",
+  configuration: "https://github.com/yalochat/chat-sdk/tree/main/web-sdk#configuration",
+};
+
+// GitHub's mark (Octicons "mark-github"), for tiles that leave the showcase.
+function GithubMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className={className}>
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
 
 function Overview({ go }: { go: (id: PageId) => void }) {
   const steps = usePhotoOrderSteps();
   const c = content(useLang());
   const lead = "A system of reusable components and interaction patterns for building conversational commerce experiences across web and mobile.";
-  const tiles: { title: string; body: string; link: PageId; visual: ReactNode }[] = [
+  // Showcase pages first, then the ones that open the docs on GitHub.
+  // A link is a showcase page, or a URL that opens in a new tab.
+  const open = (link: string) => (link.startsWith("http") ? window.open(link, "_blank", "noopener,noreferrer") : go(link));
+  const tiles: { title: string; body: string; link: string; visual: ReactNode }[] = [
     {
       title: "Commerce components",
       body: "Product cards, carousels, quantity selectors and carts that allow users to shop directly within the conversation.",
@@ -421,13 +346,27 @@ function Overview({ go }: { go: (id: PageId) => void }) {
       ),
     },
     {
+      title: "Use cases",
+      body: "From store owners placing orders through photos or voice messages to shoppers browsing products and asking questions.",
+      link: "photo-order",
+      visual: (
+        <div className="flex flex-wrap gap-1.5">
+          {["Order Taking", "Loyalty", "Suggested items", "FAQ"].map((u) => (
+            <span key={u} className="whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[12.5px] text-neutral-700">
+              {u}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    {
       title: "Theming",
       body: "Over 200 design tokens to customize colors, typography, spacing and individual components.",
-      link: "theming",
+      link: DOCS.theming,
       visual: (
         <div className="flex flex-col items-start gap-3">
           <div className="flex gap-2.5">
-            {["#2207f1", "#0B7A75", "#E4572E", "#111111"].map((sw) => (
+            {["#286044", "#F6C65D", "#87365B", "#E65C48"].map((sw) => (
               <span key={sw} className="size-[30px] rounded-full ring-[3px] ring-white" style={{ background: sw }} />
             ))}
           </div>
@@ -438,7 +377,7 @@ function Overview({ go }: { go: (id: PageId) => void }) {
     {
       title: "Configuration",
       body: "Enable or disable features such as quick replies, welcome messages, voice messages and attachments.",
-      link: "configuration",
+      link: DOCS.configuration,
       visual: (
         <div className="flex flex-col gap-1.5">
           {([["Quick replies", true], ["Voice messages", true], ["Attachments", false]] as const).map(([l, on]) => (
@@ -447,20 +386,6 @@ function Overview({ go }: { go: (id: PageId) => void }) {
               <span className={`flex h-[18px] w-[30px] rounded-full p-[2px] ${on ? "justify-end bg-neutral-900" : "bg-neutral-300"}`}>
                 <span className="size-[14px] rounded-full bg-white" />
               </span>
-            </span>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: "Use cases",
-      body: "From store owners placing orders through photos or voice messages to shoppers browsing products and asking questions.",
-      link: "photo-order",
-      visual: (
-        <div className="flex flex-wrap gap-1.5">
-          {["Order Taking", "Loyalty", "Suggested items", "FAQ"].map((u) => (
-            <span key={u} className="whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[12.5px] text-neutral-700">
-              {u}
             </span>
           ))}
         </div>
@@ -482,10 +407,17 @@ function Overview({ go }: { go: (id: PageId) => void }) {
         </div>
         <div className="mt-9 w-full text-left">
           {tiles.map((tile) => (
-            <button key={tile.title} onClick={() => go(tile.link)} className="group block w-full border-t border-neutral-200 pb-5 pt-[18px] text-left">
+            <button key={tile.title} onClick={() => open(tile.link)} aria-label={tile.link.startsWith("http") ? `${tile.title}: documentation on GitHub (opens in a new tab)` : undefined} className="group block w-full border-t border-neutral-200 pb-5 pt-[18px] text-left">
               <span className="flex items-center justify-between gap-3">
                 <span className="text-[16px] font-semibold tracking-[-0.01em]">{tile.title}</span>
-                <ArrowRight className="size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-800" />
+                {tile.link.startsWith("http") ? (
+                  <span className="flex shrink-0 items-center gap-1 text-neutral-400 transition-colors group-hover:text-neutral-900">
+                    <GithubMark className="size-4" />
+                    <ArrowUpRight className="size-3.5" />
+                  </span>
+                ) : (
+                  <ArrowRight className="size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-800" />
+                )}
               </span>
               <span className="mt-1.5 block text-[14.5px] leading-relaxed text-neutral-500">{tile.body}</span>
             </button>
@@ -513,7 +445,7 @@ function Overview({ go }: { go: (id: PageId) => void }) {
         <div className="grid min-h-0 flex-1 gap-3" style={{ gridTemplateColumns: "minmax(0, 400px) minmax(0, 1fr)" }}>
           <div className={`relative overflow-hidden ${STAGE}`}>
             <p className="flex items-center gap-2 px-6 pt-5 text-[13px] font-medium text-neutral-500">
-              <span className="size-[7px] rounded-full bg-[#2207f1]" />
+              <span className="size-[7px] rounded-full" style={{ background: "#286044" }} />
               Order from a photo
             </p>
             <div className="mt-5 px-6">
@@ -528,13 +460,22 @@ function Overview({ go }: { go: (id: PageId) => void }) {
                 key={tile.title}
                 role="link"
                 tabIndex={0}
-                onClick={() => go(tile.link)}
-                onKeyDown={(e) => e.key === "Enter" && go(tile.link)}
+                aria-label={tile.link.startsWith("http") ? `${tile.title}: documentation on GitHub (opens in a new tab)` : tile.title}
+                onClick={() => open(tile.link)}
+                onKeyDown={(e) => e.key === "Enter" && open(tile.link)}
                 className={`group flex min-h-0 cursor-pointer flex-col overflow-hidden p-[22px] text-left transition-colors hover:bg-[#f0f0f1] ${STAGE}`}
               >
                 <span className="flex items-center justify-between gap-3">
                   <span className="text-[16px] font-semibold tracking-[-0.01em]">{tile.title}</span>
-                  <ArrowUpRight className="size-4 shrink-0 text-neutral-400 transition-colors group-hover:text-neutral-900" />
+                  {tile.link.startsWith("http") ? (
+                    // Leaves the showcase: GitHub's mark says where to.
+                    <span className="flex shrink-0 items-center gap-1 text-neutral-400 transition-colors group-hover:text-neutral-900">
+                      <GithubMark className="size-4" />
+                      <ArrowUpRight className="size-3.5" />
+                    </span>
+                  ) : (
+                    <ArrowUpRight className="size-4 shrink-0 text-neutral-400 transition-colors group-hover:text-neutral-900" />
+                  )}
                 </span>
                 <span className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-500">{tile.body}</span>
                 <div className="mt-auto pt-4" aria-hidden inert>
@@ -546,135 +487,6 @@ function Overview({ go }: { go: (id: PageId) => void }) {
         </div>
       </div>
     </>
-  );
-}
-
-function Theming({ preset, setPreset, custom, setCustom, vars }: { preset: string; setPreset: (p: string) => void; custom: Custom; setCustom: (c: Custom) => void; vars: Record<string, string> }) {
-  const c = content(useLang());
-  return (
-    // One screen on desktop, like Overview: the phone scales to fit.
-    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
-      <Title
-        title="Theming"
-        lead={
-          <>
-            Every surface reads a <code className={geistMono.className}>--yalo-chat-*</code> variable with a built-in fallback. Override a few and the whole chat follows. The controls below apply to every page of this showcase.
-          </>
-        }
-      />
-      <div className="grid min-h-0 flex-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[minmax(0,1fr)]">
-        <div className="flex min-h-0 flex-col gap-6 lg:overflow-y-auto">
-          <Control label="Preset">
-            <Seg value={preset} onChange={setPreset} options={Object.entries(PRESETS).map(([k, p]) => [k, p.label])} />
-          </Control>
-          <Control label="Brand color">
-            <div className="flex items-center gap-2">
-              {SWATCHES.map((sw) => (
-                <button
-                  key={sw}
-                  onClick={() => setCustom({ ...custom, brand: sw })}
-                  className={`size-7 rounded-full ring-offset-2 transition ${custom.brand === sw ? "ring-2 ring-neutral-900" : "ring-1 ring-black/10"}`}
-                  style={{ background: sw }}
-                  aria-label={sw}
-                />
-              ))}
-              <input type="color" value={custom.brand ?? "#2207f1"} onChange={(e) => setCustom({ ...custom, brand: e.target.value })} className="size-7 cursor-pointer rounded-full border-0 bg-transparent p-0" />
-            </div>
-          </Control>
-          <Control label="Header">
-            <Seg value={custom.headerStyle ?? (vars["--yalo-chat-header-background"] ? "brand" : "light")} onChange={(v) => setCustom({ ...custom, headerStyle: v as Custom["headerStyle"] })} options={[["light", "Light"], ["brand", "Brand"]]} />
-          </Control>
-          <Control label="Font">
-            <Seg value={custom.font ?? (preset === "docs" ? "inter" : "system")} onChange={(v) => setCustom({ ...custom, font: v })} options={FONTS.map(([k, l]) => [k, l])} />
-          </Control>
-          <Control label="Corners">
-            <Seg value={custom.radius ?? "default"} onChange={(v) => setCustom({ ...custom, radius: v as Custom["radius"] })} options={[["sharp", "Sharp"], ["default", "Default"], ["round", "Round"]]} />
-          </Control>
-        </div>
-        <div className="flex min-h-0 justify-center py-2">
-          <PhoneFrame fit label="Preview">
-            <ChatWindow>
-              <ShopHeader />
-              <ChatBody>
-                <UserText text={c.photo.addAll} />
-                <AssistantProducts text={c.photo.read} products={c.groceries.slice(0, 2)} />
-                <ProductConfirmation title={c.photo.confirmTitle} body={c.photo.confirmBody} button={c.photo.confirmButton} footer={c.photo.goToCart} clicked />
-                <AssistantText text={c.voice.anythingElse} buttons={[{ text: c.voice.replies[0] }]} feedback />
-                <TypingDots />
-              </ChatBody>
-              <QuickRepliesBar replies={c.voice.replies} />
-              <ChatFooter />
-            </ChatWindow>
-          </PhoneFrame>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Configuration() {
-  const c = content(useLang());
-  const [o, setO] = useState({ quickReplyType: "modal", welcome: "verticalQuickReplies", watermark: true, feedback: true, voice: true, attachment: true });
-  const set = (k: keyof typeof o, v: string | boolean) => setO((p) => ({ ...p, [k]: v }));
-  const code = `new YaloChatSdk.YaloChatClient({
-  channelId: 'your-channel-id',
-  organizationId: 'your-organization-id',
-  channelName: '${c.shop}',
-  target: 'yalo-chat',
-  quickReplyType: '${o.quickReplyType}',
-  welcomeMessageType: '${o.welcome}',${!o.watermark ? "\n  yaloWatermark: 'none'," : ""}${!o.feedback ? "\n  hideFeedbackButtons: true," : ""}${!o.voice ? "\n  hideVoiceButton: true," : ""}${!o.attachment ? "\n  hideAttachmentButton: true," : ""}
-});`;
-  return (
-    // One screen on desktop, like Overview: both phones scale to fit.
-    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
-      <Title title="Configuration" lead="Each brand decides how the conversation behaves: where quick replies live, how the first message greets people, and which inputs are available." />
-      <div className="mb-6 flex shrink-0 flex-wrap gap-x-6 gap-y-3">
-        <Control label="quickReplyType" mono>
-          <Seg value={o.quickReplyType} onChange={(v) => set("quickReplyType", v)} options={[["modal", "modal"], ["inline", "inline"]]} />
-        </Control>
-        <Control label="welcomeMessageType" mono>
-          <Seg value={o.welcome} onChange={(v) => set("welcome", v)} options={[["none", "none"], ["verticalQuickReplies", "verticalQuickReplies"]]} />
-        </Control>
-        <div className="flex flex-wrap items-end gap-5">
-          <Toggle label="Watermark" value={o.watermark} onChange={(v) => set("watermark", v)} />
-          <Toggle label="Feedback" value={o.feedback} onChange={(v) => set("feedback", v)} />
-          <Toggle label="Voice" value={o.voice} onChange={(v) => set("voice", v)} />
-          <Toggle label="Attachments" value={o.attachment} onChange={(v) => set("attachment", v)} />
-        </div>
-      </div>
-      <div className="grid min-h-0 flex-1 gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-      <div className="flex min-h-0 flex-wrap justify-center gap-6 lg:flex-nowrap">
-        <PhoneFrame fit label="First message">
-          <ChatWindow>
-            <ChatHeader title={c.shop} avatarTone="warm" watermark={o.watermark} />
-            <ChatBody>
-              {o.welcome === "verticalQuickReplies" ? (
-                <WelcomeVertical text={c.welcome.text} replies={c.welcome.replies} tone="warm" />
-              ) : (
-                <AssistantText text={c.welcome.text} replies={o.quickReplyType === "inline" ? c.welcome.replies : undefined} />
-              )}
-            </ChatBody>
-            {o.welcome === "none" && o.quickReplyType === "modal" && <QuickRepliesBar replies={c.welcome.replies} />}
-            <ChatFooter hideAttachment={!o.attachment} hideVoice={!o.voice} />
-          </ChatWindow>
-        </PhoneFrame>
-        <PhoneFrame fit label="In conversation">
-          <ChatWindow>
-            <ChatHeader title={c.shop} avatarTone="warm" watermark={o.watermark} />
-            <ChatBody>
-              <UserText text={c.welcome.replies[0]} />
-              <AssistantText text={c.voice.anythingElse} replies={o.quickReplyType === "inline" ? c.voice.replies : undefined} feedback={o.feedback} />
-            </ChatBody>
-            {o.quickReplyType === "modal" && <QuickRepliesBar replies={c.voice.replies} />}
-            <ChatFooter hideAttachment={!o.attachment} hideVoice={!o.voice} />
-          </ChatWindow>
-        </PhoneFrame>
-      </div>
-      <div className="min-h-0 self-start overflow-auto lg:max-h-full">
-        <Code title="index.html" code={code} />
-      </div>
-      </div>
-    </div>
   );
 }
 
@@ -764,10 +576,10 @@ function useComponents(): Record<string, Comp> {
       title: "Header",
       tag: "yalo-chat-header",
       lead: "Displays the channel name, an optional avatar and status, Yalo branding, and a close button.",
-      preview: <ChatHeader title={c.shop} avatarTone="warm" />,
+      preview: <ChatHeader title={c.shop} avatarTone="pipa" />,
       variants: [
         ["Without avatar or watermark", <ChatHeader key="a" title={c.shop} avatar={false} watermark={false} />],
-        ["With status", <ChatHeader key="b" title={c.shop} avatarTone="warm" status={en ? "Online" : "En línea"} />],
+        ["With status", <ChatHeader key="b" title={c.shop} avatarTone="pipa" status={en ? "Online" : "En línea"} />],
       ],
       tokens: [
         ["--yalo-chat-header-background", "#f1f5fc"],
@@ -845,7 +657,7 @@ function useComponents(): Record<string, Comp> {
       lead: "Before the conversation begins, a centered layout introduces the assistant with an avatar, a welcome message and vertically arranged quick replies.",
       preview: (
         <div className="py-6">
-          <WelcomeVertical text={c.welcome.text} replies={c.welcome.replies} tone="warm" />
+          <WelcomeVertical text={c.welcome.text} replies={c.welcome.replies} tone="pipa" />
         </div>
       ),
       tokens: [
@@ -964,7 +776,7 @@ function useComponents(): Record<string, Comp> {
       title: "Product list",
       tag: "product-message · vertical",
       lead: "A vertical list of horizontal product cards. The initial view is limited to three products, with the option to expand the list.",
-      preview: <AssistantProducts products={c.groceries} />,
+      preview: <AssistantProducts products={c.catalog} />,
       tokens: [
         ["--yalo-chat-product-message-gap", "1rem"],
         ["--yalo-chat-product-message-card-padding", "1rem"],
@@ -975,7 +787,7 @@ function useComponents(): Record<string, Comp> {
       title: "Product carousel",
       tag: "product-message · horizontal",
       lead: "A horizontally scrollable collection of product cards, with snap behavior to keep individual products in view.",
-      preview: <AssistantProducts products={c.bags} direction="horizontal" />,
+      preview: <AssistantProducts products={c.catalog} direction="horizontal" />,
       tokens: [
         ["--yalo-chat-product-message-gap", "1rem"],
         ["--yalo-chat-product-message-card-background", "#ffffff"],
@@ -1124,15 +936,6 @@ function Code({ title, code }: { title: string; code: string }) {
   );
 }
 
-function Control({ label, mono, children }: { label: string; mono?: boolean; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span className={`text-[12px] text-neutral-500 ${mono ? geistMono.className : ""}`}>{label}</span>
-      {children}
-    </div>
-  );
-}
-
 function Seg({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
     <div className="inline-flex w-fit flex-wrap rounded-full bg-[#f2f2f3] p-1">
@@ -1149,13 +952,3 @@ function Seg({ value, onChange, options }: { value: string; onChange: (v: string
   );
 }
 
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button onClick={() => onChange(!value)} className="flex items-center gap-2 text-[13px] text-neutral-700">
-      <span className={`relative h-5 w-9 rounded-full transition-colors ${value ? "bg-neutral-900" : "bg-black/15"}`}>
-        <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${value ? "left-[18px]" : "left-0.5"}`} />
-      </span>
-      {label}
-    </button>
-  );
-}
