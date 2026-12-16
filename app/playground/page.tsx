@@ -14,6 +14,7 @@ import { GlassExploration } from "@/components/glass-exploration";
 import { AgentBuilderDiagram } from "@/components/agent-builder-diagram";
 import { ProjectGallery } from "@/components/project-gallery";
 import { RotatingLines } from "@/components/rotating-lines";
+import { HelloTitleDemo } from "@/components/sdk/hello-title-demo";
 import { visibleProjects as projects } from "@/lib/projects";
 import { CASE_STUDY_WIDTH, HOME_WIDTH } from "@/lib/layout";
 
@@ -29,6 +30,12 @@ export default function Playground() {
         </div>
       </div>
       <main className="relative z-10 flex-1 flex flex-col items-center gap-20 py-16 md:py-20">
+        <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
+          <h2 className="text-sm text-muted-foreground/70 text-center">
+            Chat SDK Overview: el título llega como mensaje y se transforma en el h1
+          </h2>
+          <HelloTitleDemo />
+        </section>
         <section className={`w-full ${CASE_STUDY_WIDTH} mx-auto flex flex-col items-center gap-6 px-4`}>
           <h2 className="text-sm text-muted-foreground/70 text-center">
             Case study header: fecha y rol en una sola línea, crossfade suave (~6.5 s por línea)

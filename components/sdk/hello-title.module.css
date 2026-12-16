@@ -1,0 +1,150 @@
+/* Phases (data-phase on .root):
+   typing  → avatar + bouncing dots in a small chat bubble
+   message → dots give way to "Hi, I'm Chat SDK 👋"
+   morph   → bubble, avatar and greeting fall away while the title grows
+   done    → plain h1; the content below fades in */
+
+.root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  transform-origin: var(--origin, left center);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  transition:
+    transform 750ms var(--ease),
+    font-weight 600ms var(--ease),
+    letter-spacing 600ms var(--ease);
+}
+.root[data-phase="typing"] .title,
+.root[data-phase="message"] .title {
+  transform: scale(var(--s));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.root[data-phase="typing"] .title {
+  animation: pop 420ms var(--ease) both;
+}
+
+.avatar {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.45em;
+  border-radius: 999px;
+  overflow: hidden;
+  transition:
+    width 650ms var(--ease),
+    margin 650ms var(--ease),
+    opacity 300ms ease,
+    transform 650ms var(--ease);
+}
+.root[data-phase="morph"] .avatar,
+.root[data-phase="done"] .avatar {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5em 0.8em;
+  border-radius: 1.1em 1.1em 1.1em 0.3em;
+  background: rgb(242 242 243 / 1);
+  transition:
+    background-color 450ms ease,
+    padding 700ms var(--ease);
+}
+.root[data-phase="morph"] .bubble,
+.root[data-phase="done"] .bubble {
+  padding: 0;
+  background: rgb(242 242 243 / 0);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 0.24em;
+  max-width: 3em;
+  padding: 0.28em 0.05em;
+  overflow: hidden;
+  transition:
+    max-width 300ms var(--ease),
+    opacity 180ms ease,
+    padding 300ms var(--ease);
+}
+.dots i {
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: #2207f1;
+  animation: bounce 1s infinite ease-in-out;
+}
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+.root:not([data-phase="typing"]) .dots {
+  max-width: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+/* Each word group clips to its measured width (--w) so it can collapse. */
+.part {
+  display: inline-block;
+  overflow: hidden;
+  white-space: pre;
+  vertical-align: bottom;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  max-width: var(--w);
+  transition:
+    max-width 600ms var(--ease),
+    opacity 350ms ease;
+}
+.root[data-phase="typing"] .part {
+  max-width: 0;
+  opacity: 0;
+}
+.root[data-phase="morph"] .extra,
+.root[data-phase="done"] .extra {
+  max-width: 0;
+  opacity: 0;
+  /* Fade out before the width closes, so no clipped letter lingers. */
+  transition:
+    max-width 600ms var(--ease),
+    opacity 160ms ease;
+}
+.root[data-phase="done"] .core {
+  max-width: none;
+  overflow: visible;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 600ms ease,
+    transform 700ms var(--ease);
+}
+.root[data-phase="done"] .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-0.28em); opacity: 1; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(calc(var(--s) * 0.6)) translateY(0.4em); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title, .avatar, .bubble, .dots, .part, .reveal { transition: none; animation: none; }
+}

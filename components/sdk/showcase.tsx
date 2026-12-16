@@ -60,6 +60,7 @@ import {
   type Lang,
 } from "./sdk-ui";
 import { OrderingStory } from "./story";
+import { HelloTitle } from "./hello-title";
 import {
   BrowserFrame,
   PhoneFrame,
@@ -168,6 +169,7 @@ function buildVars(preset: string, c: Custom): Record<string, string> {
 type PageId = string;
 const NAV: { group: string; items: [PageId, string][] }[] = [
   { group: "Getting started", items: [["overview", "Overview"], ["theming", "Theming"], ["configuration", "Configuration"]] },
+  { group: "Use cases", items: [["ordering-story", "Ordering, step by step"], ["photo-order", "Order from a photo"], ["voice-order", "Order from a voice note"], ["product-questions", "Product questions"]] },
   {
     group: "Components",
     items: [
@@ -189,7 +191,6 @@ const NAV: { group: string; items: [PageId, string][] }[] = [
       ["input", "Message input"],
     ],
   },
-  { group: "Use cases", items: [["ordering-story", "Ordering, step by step"], ["photo-order", "Order from a photo"], ["voice-order", "Order from a voice note"], ["product-questions", "Product questions"]] },
 ];
 const ALL = NAV.flatMap((g) => g.items);
 
@@ -473,8 +474,9 @@ function Overview({ go }: { go: (id: PageId) => void }) {
       {/* Mobile: one calm column, the demo first, then the features as a list. */}
       <div className="flex flex-col items-center text-center lg:hidden">
         <p className="text-[13px] font-medium text-neutral-400">Getting started</p>
-        <h1 className="mt-2.5 text-[40px] font-bold leading-none tracking-[-0.035em]">Chat SDK</h1>
-        <p className="mt-3 text-[17px] leading-relaxed text-neutral-500">{lead}</p>
+        <HelloTitle size={40} align="center" once="overview" className="mt-2.5">
+          <p className="mt-3 text-[17px] leading-relaxed text-neutral-500">{lead}</p>
+        </HelloTitle>
         <div className={`mt-8 w-full pb-5 pt-7 text-left ${STAGE}`}>
           <PhoneFrame label="Order from a photo">{demo}</PhoneFrame>
         </div>
@@ -497,10 +499,9 @@ function Overview({ go }: { go: (id: PageId) => void }) {
           edge; each feature tile carries a small piece of evidence. */}
       <div className="hidden flex-col lg:flex" style={{ height: "calc(100svh - 6rem)" }}>
         <div className="mb-9 flex items-end justify-between gap-12">
-          <div>
-            <h1 className="text-[48px] font-bold leading-none tracking-[-0.035em]">Chat SDK</h1>
+          <HelloTitle size={48} once="overview">
             <p className="mt-3 max-w-[540px] text-[17px] leading-relaxed text-neutral-500">{lead}</p>
-          </div>
+          </HelloTitle>
           <div className="flex shrink-0 gap-1.5">
             {PLATFORMS.map((p) => (
               <span key={p} className="rounded-full px-3 py-1 text-[12.5px] text-neutral-700 ring-1 ring-inset ring-neutral-200">
