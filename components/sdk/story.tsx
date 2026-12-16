@@ -44,7 +44,7 @@ function useChapters(channel: Channel): Chapter[] {
       {
         kicker: "Input",
         title: "Start from what they already do",
-        body: "Shopkeepers already write their restock list on paper. Instead of searching a catalog, they snap a photo of it, the same gesture they'd use on WhatsApp.",
+        body: "Store owners already write their restock list on paper. Instead of searching a catalog, they snap a photo of it, the same gesture they'd use on WhatsApp.",
         component: "image-message",
         tokens: ["--yalo-chat-image-border-radius", "--yalo-chat-user-message-background"],
         messages: [<UserListPhoto key="p" title={c.photo.listTitle} items={c.photo.listItems} />],
@@ -62,7 +62,7 @@ function useChapters(channel: Channel): Chapter[] {
       {
         kicker: "Input",
         title: "Order the way you'd ask a supplier",
-        body: "No typing on a small screen: the shopkeeper records a voice note, just like they would for their usual distributor.",
+        body: "No typing on a small screen: the store owner records a voice note, just like they would for their usual distributor.",
         component: "voice-message",
         tokens: ["--yalo-chat-waveform-color", "--yalo-chat-play-button-color"],
         messages: [<UserVoice key="v" seconds={11} />],

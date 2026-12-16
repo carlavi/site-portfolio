@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type CSSProper
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   AudioLines,
   BadgeCheck,
   BookOpen,
@@ -342,7 +343,7 @@ function Page(props: { id: PageId; go: (id: PageId) => void; preset: string; set
         <>
           <Title
             title="Ordering, step by step"
-            lead="How a shopkeeper's restock order moves through the SDK, and which component does the work at each step. Switch the channel: only the first message changes; the rest is the same system."
+            lead="Explore how the SDK components work together throughout a store owner's ordering journey. Switch between channels to see how the same interaction patterns adapt to different entry points."
           />
           <OrderingStory />
         </>
@@ -400,52 +401,150 @@ function PillTabs<T extends string>({ value, onChange, options }: { value: T; on
   );
 }
 
+const PLATFORMS = ["Web", "Android", "iOS", "Flutter", "React Native"];
+
 function Overview({ go }: { go: (id: PageId) => void }) {
   const steps = usePhotoOrderSteps();
-  const tiles: [string, string, PageId][] = [
-    ["Commerce-ready components", "Product cards, carousels, quantities, carts and confirmations live inside the conversation, not behind a link.", "product-card"],
-    ["Themeable to the token", "200+ CSS variables (and their native equivalents) cover every surface, from header to price pill.", "theming"],
-    ["Configurable experience", "Quick replies, welcome messages, voice, attachments and feedback switch on or off per brand.", "configuration"],
-    ["Built around real use cases", "Shopkeepers restock from a photo or a voice note; shoppers ask about a product without leaving the page.", "photo-order"],
-  ];
-  return (
-    // On desktop the whole page fits one screen (main's py-12 = 6rem): the
-    // phone scales to the space left under the title, nothing scrolls.
-    <div className="flex flex-col lg:h-[calc(100svh-6rem)]">
-      <Title
-        title="Chat SDK"
-        lead="Yalo's conversational commerce chat, packaged to drop into any app or website (Web, Android, iOS, Flutter and React Native) and made yours with design tokens."
-      />
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-        <div className="flex min-h-0 justify-center py-2">
-          <PhoneFrame fit label="Order from a photo">
-            {/* Static on purpose: an animated demo here pulls attention from the text. */}
-            <ScriptedChat still steps={steps} header={<ShopHeader />} />
-          </PhoneFrame>
+  const c = content(useLang());
+  const lead = "A system of reusable components and interaction patterns for building conversational commerce experiences across web and mobile.";
+  const tiles: { title: string; body: string; link: PageId; visual: ReactNode }[] = [
+    {
+      title: "Commerce components",
+      body: "Product cards, carousels, quantity selectors and carts that allow users to shop directly within the conversation.",
+      link: "product-card",
+      visual: (
+        // A real product card, cropped: the tile hints at it, the page shows it.
+        <div className="pointer-events-none h-[132px] overflow-hidden rounded-[14px] bg-white p-2 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.12)]">
+          <ProductCard product={c.groceries[0]} />
         </div>
-        <div className="grid min-h-0 content-start gap-3 sm:grid-cols-2 lg:overflow-y-auto">
-          {tiles.map(([t, d, link]) => (
-            <button key={t} onClick={() => go(link)} className="group flex flex-col rounded-[24px] bg-[#f6f6f7] p-5 text-left transition-colors hover:bg-[#f0f0f1]">
-              <span className="flex items-start justify-between gap-3">
-                <span className="text-[16px] font-semibold leading-snug tracking-[-0.01em]">{t}</span>
-                <ArrowRight className="mt-0.5 size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-800" />
+      ),
+    },
+    {
+      title: "Theming",
+      body: "Over 200 design tokens to customize colors, typography, spacing and individual components.",
+      link: "theming",
+      visual: (
+        <div className="flex flex-col items-start gap-3">
+          <div className="flex gap-2.5">
+            {["#2207f1", "#0B7A75", "#E4572E", "#111111"].map((sw) => (
+              <span key={sw} className="size-[30px] rounded-full ring-[3px] ring-white" style={{ background: sw }} />
+            ))}
+          </div>
+          <span className={`whitespace-nowrap rounded-[10px] bg-white px-3 py-2 text-[11.5px] text-neutral-700 ${geistMono.className}`}>--yalo-chat-send-btn-background</span>
+        </div>
+      ),
+    },
+    {
+      title: "Configuration",
+      body: "Enable or disable features such as quick replies, welcome messages, voice messages and attachments.",
+      link: "configuration",
+      visual: (
+        <div className="flex flex-col gap-1.5">
+          {([["Quick replies", true], ["Voice messages", true], ["Attachments", false]] as const).map(([l, on]) => (
+            <span key={l} className="flex items-center justify-between rounded-[10px] bg-white px-3 py-2 text-[13px] text-neutral-700">
+              {l}
+              <span className={`flex h-[18px] w-[30px] rounded-full p-[2px] ${on ? "justify-end bg-neutral-900" : "bg-neutral-300"}`}>
+                <span className="size-[14px] rounded-full bg-white" />
               </span>
-              <span className="mt-1.5 text-[14px] leading-relaxed text-neutral-500">{d}</span>
+            </span>
+          ))}
+        </div>
+      ),
+    },
+    {
+      title: "Use cases",
+      body: "From store owners placing orders through photos or voice messages to shoppers browsing products and asking questions.",
+      link: "photo-order",
+      visual: (
+        <div className="flex flex-wrap gap-1.5">
+          {["Order Taking", "Loyalty", "Suggested items", "FAQ"].map((u) => (
+            <span key={u} className="whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-[12.5px] text-neutral-700">
+              {u}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+  ];
+  const demo = <ScriptedChat still steps={steps} header={<ShopHeader />} />;
+
+  return (
+    <>
+      {/* Mobile: one calm column, the demo first, then the features as a list. */}
+      <div className="flex flex-col items-center text-center lg:hidden">
+        <p className="text-[13px] font-medium text-neutral-400">Getting started</p>
+        <h1 className="mt-2.5 text-[40px] font-bold leading-none tracking-[-0.035em]">Chat SDK</h1>
+        <p className="mt-3 text-[17px] leading-relaxed text-neutral-500">{lead}</p>
+        <div className={`mt-8 w-full pb-5 pt-7 text-left ${STAGE}`}>
+          <PhoneFrame label="Order from a photo">{demo}</PhoneFrame>
+        </div>
+        <div className="mt-9 w-full text-left">
+          {tiles.map((tile) => (
+            <button key={tile.title} onClick={() => go(tile.link)} className="group block w-full border-t border-neutral-200 pb-5 pt-[18px] text-left">
+              <span className="flex items-center justify-between gap-3">
+                <span className="text-[16px] font-semibold tracking-[-0.01em]">{tile.title}</span>
+                <ArrowRight className="size-4 shrink-0 text-neutral-300 transition-colors group-hover:text-neutral-800" />
+              </span>
+              <span className="mt-1.5 block text-[14.5px] leading-relaxed text-neutral-500">{tile.body}</span>
             </button>
           ))}
-          <div className="rounded-[24px] bg-[#f6f6f7] p-5 sm:col-span-2">
-            <p className="text-[16px] font-semibold tracking-[-0.01em]">Platforms</p>
-            <div className={`mt-3 flex flex-wrap gap-2 text-[12px] ${geistMono.className}`}>
-              {["Web · <script>", "Android · Compose", "iOS · SwiftUI", "Flutter", "React Native"].map((p) => (
-                <span key={p} className="rounded-full bg-white px-3 py-1 text-neutral-700 ring-1 ring-black/[0.05]">
-                  {p}
-                </span>
-              ))}
+        </div>
+        <p className="mt-4 text-[13px] text-neutral-400">Runs on</p>
+        <p className="mt-1.5 text-[14px] font-medium">{PLATFORMS.join(" · ")}</p>
+      </div>
+
+      {/* Desktop: one screen. The demo tile crops the phone at its bottom
+          edge; each feature tile carries a small piece of evidence. */}
+      <div className="hidden flex-col lg:flex" style={{ height: "calc(100svh - 6rem)" }}>
+        <div className="mb-9 flex items-end justify-between gap-12">
+          <div>
+            <h1 className="text-[48px] font-bold leading-none tracking-[-0.035em]">Chat SDK</h1>
+            <p className="mt-3 max-w-[540px] text-[17px] leading-relaxed text-neutral-500">{lead}</p>
+          </div>
+          <div className="flex shrink-0 gap-1.5">
+            {PLATFORMS.map((p) => (
+              <span key={p} className="rounded-full px-3 py-1 text-[12.5px] text-neutral-700 ring-1 ring-inset ring-neutral-200">
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="grid min-h-0 flex-1 gap-3" style={{ gridTemplateColumns: "minmax(0, 400px) minmax(0, 1fr)" }}>
+          <div className={`relative overflow-hidden ${STAGE}`}>
+            <p className="flex items-center gap-2 px-6 pt-5 text-[13px] font-medium text-neutral-500">
+              <span className="size-[7px] rounded-full bg-[#2207f1]" />
+              Order from a photo
+            </p>
+            <div className="mt-5 px-6">
+              <PhoneFrame>{demo}</PhoneFrame>
             </div>
+          </div>
+          <div className="grid min-h-0 grid-cols-2 gap-3" style={{ gridTemplateRows: "minmax(0, 1fr) minmax(0, 1fr)" }}>
+            {tiles.map((tile) => (
+              // A div, not a button: the visuals hold real SDK controls (buttons
+              // can't nest). They're inert and hidden from assistive tech.
+              <div
+                key={tile.title}
+                role="link"
+                tabIndex={0}
+                onClick={() => go(tile.link)}
+                onKeyDown={(e) => e.key === "Enter" && go(tile.link)}
+                className={`group flex min-h-0 cursor-pointer flex-col overflow-hidden p-[22px] text-left transition-colors hover:bg-[#f0f0f1] ${STAGE}`}
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className="text-[16px] font-semibold tracking-[-0.01em]">{tile.title}</span>
+                  <ArrowUpRight className="size-4 shrink-0 text-neutral-400 transition-colors group-hover:text-neutral-900" />
+                </span>
+                <span className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-500">{tile.body}</span>
+                <div className="mt-auto pt-4" aria-hidden inert>
+                  {tile.visual}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -603,7 +702,7 @@ function PhotoOrder() {
   return (
     <UseCaseLayout
       title="Order from a photo"
-      lead="A shopkeeper snaps their handwritten restock list. The agent reads it, shows each product with quantities already filled in, and the order goes from cart to confirmation without leaving the chat."
+      lead="A store owner takes a photo of their handwritten restock list. The assistant identifies the products and pre-fills their quantities, allowing the store owner to review, adjust and confirm the order without leaving the conversation."
       flow={["Photo of the list", "Products with quantities", "Add to cart", "Confirm order"]}
     >
       <div className={`${STAGE} flex justify-center px-4 py-10 md:py-14`}>
@@ -620,7 +719,7 @@ function VoiceOrder() {
   return (
     <UseCaseLayout
       title="Order from a voice note"
-      lead="Same order, different input: the shopkeeper sends a voice note. The agent shows what it understood, matches it to products, and asks if anything's missing before confirming."
+      lead="A store owner places an order using a voice message. The assistant summarizes the request, matches it to available products and checks whether anything is missing before proceeding with the order."
       flow={["Voice note", "Transcript", "Matched products", "Anything else?", "Confirm order"]}
     >
       <div className={`${STAGE} flex justify-center px-4 py-10 md:py-14`}>
@@ -637,7 +736,7 @@ function ProductQuestions() {
   return (
     <UseCaseLayout
       title="Product questions"
-      lead="On a department store's product page, the chat opens knowing what the shopper is looking at (openContext) and speaks first. Colors, availability and store pickup are answered in place."
+      lead="A shopper opens the chat from a department store's product page. The assistant uses the context of the current product to initiate the conversation and answer questions about colors, availability and store pickup without navigating away."
       flow={["Opens with product context", "Other colors", "Store availability", "Hold in store"]}
     >
       <div className={`${STAGE} p-3 md:p-8`}>
@@ -663,7 +762,7 @@ function useComponents(): Record<string, Comp> {
     header: {
       title: "Header",
       tag: "yalo-chat-header",
-      lead: "Channel name, optional avatar and status, the “By Yalo” watermark and a close button.",
+      lead: "Displays the channel name, an optional avatar and status, Yalo branding, and a close button.",
       preview: <ChatHeader title={c.shop} avatarTone="warm" />,
       variants: [
         ["Without avatar or watermark", <ChatHeader key="a" title={c.shop} avatar={false} watermark={false} />],
@@ -683,7 +782,7 @@ function useComponents(): Record<string, Comp> {
     messages: {
       title: "Messages",
       tag: "user-message · assistant-message",
-      lead: "User messages sit in a bubble on the right; assistant messages read as plain text with markdown, optional header and footer.",
+      lead: "User messages appear in right-aligned bubbles, while assistant messages use an open layout with Markdown support and optional headers and footers.",
       preview: (
         <div className="py-2">
           <UserText text={c.welcome.replies[0]} />
@@ -708,7 +807,7 @@ function useComponents(): Record<string, Comp> {
     buttons: {
       title: "Message buttons",
       tag: "assistant-message .buttons",
-      lead: "Postback buttons send an answer back (and stay selected); link buttons open a URL and carry an arrow.",
+      lead: "Postback buttons allow users to respond directly within the conversation and retain their selected state. Link buttons open external URLs and include an arrow to indicate navigation.",
       preview: <AssistantText text={en ? "How would you like to pay?" : "¿Cómo quieres pagar?"} buttons={[{ text: en ? "Cash on delivery" : "Efectivo al recibir" }, { text: en ? "Card" : "Tarjeta" }, { text: en ? "See payment methods" : "Ver métodos de pago", type: "link" }]} />,
       tokens: [
         ["--yalo-chat-buttons-border-color", "#9db1c8"],
@@ -723,7 +822,7 @@ function useComponents(): Record<string, Comp> {
     "quick-replies": {
       title: "Quick replies",
       tag: "chat-quick-replies · quickReplyType",
-      lead: "Suggested answers as chips. modal places them in a bar above the input; inline places them under the message that offered them.",
+      lead: "Suggested responses and actions that reduce the need for typing. They can appear in a dedicated bar above the message input or inline, below the corresponding message.",
       preview: (
         <div className="pt-3">
           <QuickRepliesBar replies={c.welcome.replies} />
@@ -742,7 +841,7 @@ function useComponents(): Record<string, Comp> {
     welcome: {
       title: "Welcome message",
       tag: "welcomeMessageType: verticalQuickReplies",
-      lead: "Until the person writes, the first message is centered with the avatar above and one quick reply per line.",
+      lead: "Before the conversation begins, a centered layout introduces the assistant with an avatar, a welcome message and vertically arranged quick replies.",
       preview: (
         <div className="py-6">
           <WelcomeVertical text={c.welcome.text} replies={c.welcome.replies} tone="warm" />
@@ -757,7 +856,7 @@ function useComponents(): Record<string, Comp> {
     feedback: {
       title: "Feedback",
       tag: "hideFeedbackButtons",
-      lead: "Thumbs up and down under assistant replies (never on the welcome message). A rating fills in and can be undone.",
+      lead: "Users can rate individual assistant responses with a thumbs up or down. Feedback is optional, reversible and excluded from the welcome message.",
       preview: <AssistantText text={c.photo.done} feedback />,
       variants: [["Rated", <div key="a" className="px-2 py-1"><Feedback initial="up" /></div>]],
       tokens: [
@@ -769,7 +868,7 @@ function useComponents(): Record<string, Comp> {
     indicators: {
       title: "Loading & typing",
       tag: "dot-loader · spinner",
-      lead: "Three bouncing dots while the agent writes; a spinner while history loads.",
+      lead: "Typing indicators provide feedback while the assistant prepares a response. A separate loading indicator appears while retrieving conversation history.",
       preview: <TypingDots />,
       variants: [["Spinner", <Spinner key="a" />]],
       tokens: [
@@ -780,7 +879,7 @@ function useComponents(): Record<string, Comp> {
     voice: {
       title: "Voice messages",
       tag: "voice-message · waveform-recorder",
-      lead: "Voice notes play inline with a waveform; while recording, the input turns into a live waveform with a timer.",
+      lead: "Users can play voice messages directly within the conversation. During recording, the message input displays a live waveform and a timer.",
       preview: <UserVoice seconds={11} />,
       variants: [["Recording", <ChatFooter key="a" recording />]],
       tokens: [
@@ -793,7 +892,7 @@ function useComponents(): Record<string, Comp> {
     media: {
       title: "Image, video & files",
       tag: "image-message · video-message · attachment-message",
-      lead: "Rounded media with an optional caption, and a compact row for documents.",
+      lead: "Images and videos are displayed within the conversation, with support for optional captions. Documents use a compact layout.",
       preview: <AssistantImage caption={en ? "Here's the new packaging" : "Así se ve el empaque nuevo"} />,
       variants: [
         ["Loading", <AssistantImage key="a" loading />],
@@ -809,7 +908,7 @@ function useComponents(): Record<string, Comp> {
     price: {
       title: "Price",
       tag: "product-message-price",
-      lead: "A pill with the current price; sales turn it red with the original struck through, plus an optional per-unit price.",
+      lead: "Displays the current product price, with optional per-unit pricing. Discounted prices are highlighted in red alongside the original price.",
       preview: (
         <div className="flex flex-col gap-3 p-4">
           <Price price={c.groceries[1].price} />
@@ -828,7 +927,7 @@ function useComponents(): Record<string, Comp> {
     numeric: {
       title: "Numeric input",
       tag: "numeric-input",
-      lead: "Quantity stepper used by product cards, with the unit name pluralized. Minus disables at the minimum.",
+      lead: "Allows users to adjust product quantities in their corresponding units. Unit labels adapt to the selected quantity, and the decrement button is disabled when the minimum is reached.",
       preview: <NumericDemo unit={c.groceries[0].unitName} sub={c.groceries[0].subunitName!} />,
       tokens: [
         ["--yalo-chat-numeric-border-color", "#dde4ec"],
@@ -840,7 +939,7 @@ function useComponents(): Record<string, Comp> {
     "product-card": {
       title: "Product card",
       tag: "product-card",
-      lead: "Image, name, units, price, unit and sub-unit steppers, and a cart button that moves through Add → loading → In the cart → Update.",
+      lead: "Brings together product information, pricing, quantity selectors and cart actions in a single component. The cart button reflects the current state of the product, from adding an item to updating its quantity.",
       preview: (
         <CardFrame>
           <ProductCard product={{ ...c.groceries[0], unitsAdded: 0 }} />
@@ -863,7 +962,7 @@ function useComponents(): Record<string, Comp> {
     "product-list": {
       title: "Product list",
       tag: "product-message · vertical",
-      lead: "A vertical stack of horizontal cards; collapses to three with Show more.",
+      lead: "A vertical list of horizontal product cards. The initial view is limited to three products, with the option to expand the list.",
       preview: <AssistantProducts products={c.groceries} />,
       tokens: [
         ["--yalo-chat-product-message-gap", "1rem"],
@@ -874,7 +973,7 @@ function useComponents(): Record<string, Comp> {
     carousel: {
       title: "Product carousel",
       tag: "product-message · horizontal",
-      lead: "A horizontally scrolling row of vertical cards, snapping to each product.",
+      lead: "A horizontally scrollable collection of product cards, with snap behavior to keep individual products in view.",
       preview: <AssistantProducts products={c.bags} direction="horizontal" />,
       tokens: [
         ["--yalo-chat-product-message-gap", "1rem"],
@@ -884,7 +983,7 @@ function useComponents(): Record<string, Comp> {
     confirmation: {
       title: "Product confirmation",
       tag: "product-confirmation-message",
-      lead: "Closes the order: title, summary and one action. Once confirmed it turns green and reveals a link to the cart.",
+      lead: "Presents an order summary and a confirmation action. Once confirmed, the component displays a success state and a link to the cart.",
       preview: <ProductConfirmation title={c.photo.confirmTitle} body={c.photo.confirmBody} button={c.photo.confirmButton} footer={c.photo.goToCart} />,
       variants: [["Confirmed", <ProductConfirmation key="a" title={c.photo.confirmTitle} body={c.photo.confirmBody} button={c.photo.confirmButton} footer={c.photo.goToCart} clicked />]],
       tokens: [
@@ -897,7 +996,7 @@ function useComponents(): Record<string, Comp> {
     input: {
       title: "Message input",
       tag: "chat-footer",
-      lead: "One action button that switches between mic and send as you type; attachments sit inside the field.",
+      lead: "Combines text, voice and attachments in a single input. The primary action switches between recording and sending a message depending on whether text has been entered.",
       preview: <ChatFooter />,
       variants: [
         ["With text", <ChatFooter key="a" initialText={c.photo.addAll} />],

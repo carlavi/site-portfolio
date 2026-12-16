@@ -446,14 +446,20 @@ export const projects: Project[] = [
     overview: "Yalo Chat SDK started as a project for a consumer packaged goods (CPG) company looking to bring conversational ordering into its retailer app.\n\nI led the experience design, from defining initial use cases to interaction patterns, component behaviors, and theming. We built on patterns already adopted across Yalo's customer experiences, turning them into **a reusable system for different brands and platforms.**",
     overviewCta: { label: "View SDK playground", href: "/sdk-playground" },
     gallery: [
-      { type: "image", alt: "Yalo Chat SDK placeholder" },
+      { type: "image", src: "/images/yalo-sdk/gradient-bg.png", alt: "Yalo Chat SDK" },
       {
         type: "text",
         heading: "Rethinking conversational commerce",
         title: "Familiarity over novelty",
         body: "We designed for retailers already familiar with WhatsApp, often using lower- or mid-range phones with unreliable connectivity. Rather than introducing new interaction patterns, we built on experiences they already knew.\n\nWe prioritized **ordering through photos of shopping lists, voice, and text**, alongside interactive product cards, quantity controls, promotions, and contextual suggestions to make ordering easier.",
       },
-      { type: "image", alt: "Ordering through photos, voice and text (placeholder)" },
+      {
+        type: "image-pair",
+        images: [
+          { alt: "Ordering from a photo (placeholder)" },
+          { alt: "Ordering by voice and text (placeholder)" },
+        ],
+      },
       {
         type: "text",
         heading: "Building for flexibility",
