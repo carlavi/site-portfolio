@@ -625,7 +625,7 @@ export default async function ProjectPage({
     notFound();
   }
 
-  const { title, hero, heroCaption, heroFrame, heroLayers, homeHoverReveal, meta, sections, pageTheme, overview, overviewCta, gallery, conclusion } = project;
+  const { title, hero, heroCaption, heroFrame, heroLayers, homeHoverReveal, meta, sections, pageTheme, overview, overviewCta, overviewAboveHero, gallery, conclusion } = project;
   const isDark = pageTheme === "dark";
   const usesNewTemplate = Boolean(overview && gallery);
   const { prev, next } = getAdjacentProjects(slug);
@@ -637,7 +637,8 @@ export default async function ProjectPage({
 
   const hasHero = Boolean(hero || heroFrame || heroLayers);
   const overviewParas = overview ? overview.split("\n\n") : [];
-  const overviewRest = hasHero ? overviewParas.slice(1) : overviewParas;
+  const overviewLead = hasHero ? (overviewAboveHero ? overviewParas : overviewParas.slice(0, 1)) : [];
+  const overviewRest = hasHero ? overviewParas.slice(overviewLead.length) : overviewParas;
 
   const heroBlock = (
     <>
@@ -781,8 +782,10 @@ export default async function ProjectPage({
               {/* With a hero, only the lead paragraph sits above it so part of the
                   image shows above the fold; the rest of the overview follows. */}
               {hasHero && (
-                <FadeUp delay={160} className="mx-auto mb-10 max-w-xl text-[17px] leading-relaxed text-foreground">
-                  <p>{formatInline(overviewParas[0])}</p>
+                <FadeUp delay={160} className="mx-auto mb-10 flex max-w-xl flex-col gap-5 text-[17px] leading-relaxed text-foreground">
+                  {overviewLead.map((p, i) => (
+                    <p key={i}>{formatInline(p)}</p>
+                  ))}
                 </FadeUp>
               )}
 

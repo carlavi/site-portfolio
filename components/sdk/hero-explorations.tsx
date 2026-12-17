@@ -20,7 +20,7 @@ const W = 1152;
 const H = 648;
 
 // `w`×`h` is the design size; `gradient={false}` keeps the page's gray card instead.
-function HeroStage({ children, label, w = W, h = H, gradient = true, vars = PIPA_VARS }: { children: ReactNode; label: string; w?: number; h?: number; gradient?: boolean; vars?: Record<string, string> }) {
+function HeroStage({ children, label, w = W, h = H, gradient = true, vars = PIPA_VARS, tag }: { children: ReactNode; label: string; w?: number; h?: number; gradient?: boolean; vars?: Record<string, string>; tag?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
@@ -48,6 +48,12 @@ function HeroStage({ children, label, w = W, h = H, gradient = true, vars = PIPA
       >
         {children}
       </div>
+      {/* Context tag, outside the scaled stage so it keeps a readable size. */}
+      {tag && (
+        <span className={`${s.tag} absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-medium text-neutral-700`}>
+          {tag}
+        </span>
+      )}
     </div>
   );
 }
@@ -142,7 +148,7 @@ function MaisonChat() {
       <ChatHeader title="Maison Assistant" avatarTone="maison" watermark={false} />
       <ChatBody>
         <div className="mt-auto flex flex-col px-2.5" style={{ gap: 14 }}>
-          <AssistantText text="Hi! Ask me about sizing, colors or delivery." />
+          <AssistantText text="Hi! How can I help you today?" />
           <UserText text="Does it fit a 14-inch laptop?" />
           <AssistantText
             text="Yes. The **Valentina tote** fits a 14” laptop in its padded sleeve, with room for a tablet. Want to see the other colors?"
@@ -202,10 +208,10 @@ export function WebProductQuestion() {
 }
 
 // 7:8 version for the gallery pair: just the floating assistant window.
-function WebProductCard() {
+function WebProductCard({ tag }: { tag?: string }) {
   return (
-    <HeroStage label="Yalo Chat SDK on the web: a shopper asks about a leather tote in Maison's floating assistant" w={560} h={640} gradient={false} vars={MAISON_VARS}>
-      <div className="absolute overflow-hidden" style={{ left: (560 - 352) / 2, top: 22, width: 352, height: 596, borderRadius: 12, boxShadow: "0 30px 60px -18px rgba(0,0,0,0.30), 0 0 0 1px rgba(0,0,0,0.04)" }}>
+    <HeroStage label="Yalo Chat SDK on the web: a shopper asks about a leather tote in Maison's floating assistant" w={560} h={640} gradient={false} vars={MAISON_VARS} tag={tag}>
+      <div className="absolute overflow-hidden" style={{ left: (560 - 352) / 2, top: 52, width: 352, height: 572, borderRadius: 12, boxShadow: "0 30px 60px -18px rgba(0,0,0,0.30), 0 0 0 1px rgba(0,0,0,0.04)" }}>
         <MaisonChat />
       </div>
     </HeroStage>
@@ -216,9 +222,9 @@ export function PhotoAndWebPair() {
   const photo = usePhotoOrderSteps();
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <UseCasePhone label="Yalo Chat SDK: a store owner orders from a photo of their handwritten list" steps={photo} />
+      <UseCasePhone label="B2B, mobile. Yalo Chat SDK: a store owner orders from a photo of their handwritten list" steps={photo} tag="B2B · Mobile" />
       <div className="flex flex-col gap-3">
-        <WebProductCard />
+        <WebProductCard tag="B2C · Web" />
         <a
           href="https://www.elpalaciodehierro.com/lg-pantalla-65-pulgadas-plana-oled-4k-webos-oled65c6psa-45395463.html?cid=112001"
           target="_blank"
@@ -238,9 +244,9 @@ export function PhotoAndWebPair() {
 const PW = 560;
 const PH = 640; // 7:8, the gallery pair's shape
 
-function UseCasePhone({ label, steps }: { label: string; steps: Step[] }) {
+function UseCasePhone({ label, steps, tag }: { label: string; steps: Step[]; tag?: string }) {
   return (
-    <HeroStage label={label} w={PW} h={PH} gradient={false}>
+    <HeroStage label={label} w={PW} h={PH} gradient={false} tag={tag}>
       {/* Thin black bezel, cut off by the card's bottom edge. */}
       <div className="absolute" style={{ left: (PW - 352) / 2, top: 64, width: 352, height: 720, borderRadius: 48, padding: 7, background: "#111" }}>
         <div className="h-full overflow-hidden bg-white" style={{ borderRadius: 41 }}>

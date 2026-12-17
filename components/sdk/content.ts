@@ -22,7 +22,7 @@ export function content(lang: Lang) {
   const en = lang === "en";
 
   const groceries: Product[] = [
-    { name: en ? "Oatmeal chocolate chip cookies" : "Galletas de avena con chispas", price: en ? 18.9 : 270, salePrice: en ? 16.9 : 245, subunits: 12, unitName: en ? "box" : "caja", subunitName: en ? "piece" : "pieza", unitsAdded: 2, image: IMG.cookies },
+    { name: en ? "Chocolate cookies" : "Galletas de chocolate", price: en ? 18.9 : 270, salePrice: en ? 16.9 : 245, subunits: 12, unitName: en ? "box" : "caja", subunitName: en ? "piece" : "pieza", unitsAdded: 2, image: IMG.cookies },
     { name: en ? "Cola soda 20 oz" : "Refresco de cola 600 ml", price: en ? 21.5 : 312, subunits: 24, unitName: en ? "case" : "caja", subunitName: en ? "bottle" : "botella", unitsAdded: 3, image: IMG.cola },
     { name: en ? "Sea salt potato chips" : "Papas fritas sal de mar", price: en ? 13.75 : 198, subunits: 10, unitName: en ? "box" : "caja", subunitName: en ? "bag" : "bolsa", unitsAdded: 1, image: IMG.chips },
     { name: en ? "Still water 1 L" : "Agua natural 1 L", price: en ? 10.8 : 156, subunits: 12, unitName: en ? "pack" : "paquete", subunitName: en ? "bottle" : "botella", unitsAdded: 2, image: IMG.water },
@@ -63,8 +63,8 @@ export function content(lang: Lang) {
     photo: {
       listTitle: en ? "Restock" : "Pedido",
       listItems: en
-        ? ["2 boxes oatmeal cookies", "3 cases cola", "1 box chips", "2 packs water"]
-        : ["2 cajas galletas avena", "3 cajas refresco cola", "1 caja papas", "2 paq. agua 1L"],
+        ? ["2 boxes chocolate cookies", "3 cases cola", "1 box chips", "2 packs water"]
+        : ["2 cajas galletas chocolate", "3 cajas refresco cola", "1 caja papas", "2 paq. agua 1L"],
       read: en
         ? "I read your list and found **4 products**. Quantities are already filled in. Adjust anything before adding it to your cart."
         : "Leí tu lista y encontré **4 productos**. Ya puse las cantidades; ajusta lo que necesites antes de agregarlos al carrito.",
@@ -78,16 +78,16 @@ export function content(lang: Lang) {
 
     text: {
       order: en
-        ? "Hi! 3 cases of cola, 2 boxes of the oatmeal cookies and 1 pack of water please"
-        : "Hola! 3 cajas de coca, 2 de las galletas de avena y 1 paquete de agua porfa",
+        ? "Hi! 3 cases of cola, 2 boxes of the chocolate cookies and 1 pack of water please"
+        : "Hola! 3 cajas de coca, 2 de las galletas de chocolate y 1 paquete de agua porfa",
       matched: en ? "Got it, here's your order:" : "Va, este es tu pedido:",
     },
 
     voice: {
       heard: en ? "Here's what I heard:" : "Esto es lo que entendí:",
       transcript: en
-        ? "*“Hi, send me three cases of cola, two boxes of the oatmeal cookies and a pack of water.”*"
-        : "*“Hola, mándame tres cajas de refresco de cola, dos de las galletas de avena y un paquete de agua.”*",
+        ? "*“Hi, send me three cases of cola, two boxes of the chocolate cookies and a pack of water.”*"
+        : "*“Hola, mándame tres cajas de refresco de cola, dos de las galletas de chocolate y un paquete de agua.”*",
       matched: en ? "I matched it to these products:" : "Lo encontré en estos productos:",
       anythingElse: en ? "Anything else for this order?" : "¿Algo más para este pedido?",
       replies: en ? ["That's all", "Add chips too"] : ["Es todo", "Agrega papas también"],

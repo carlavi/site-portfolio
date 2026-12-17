@@ -108,6 +108,8 @@ export type Project = {
   conclusion?: { heading: string; body: string; link?: { href: string; label: string } };
   // Black pill button under the Overview text (e.g. a link to a live demo); opens in a new tab.
   overviewCta?: { label: string; href: string };
+  /** Show the whole overview above the hero (default: only the lead paragraph). */
+  overviewAboveHero?: boolean;
   // When set, replaces the default full-bleed `hero` with a colored container
   // holding one or more inset phone/screen images (e.g. a twin-phone showcase).
   // `gradient` overrides the solid `bg` swatch with a raw CSS background-image
@@ -300,7 +302,8 @@ export const projects: Project[] = [
       year: "January 2026 - Present",
     },
     sections: [],
-    overview: "Helia started with a simple idea: what if plants could talk? My husband & I built an AI-powered plant care app that helps people identify plants, understand their health, and get personalized guidance through conversation.\n\nAs co-founder, I've worked across the product lifecycle, from strategy and research to UX, visual design, frontend development, and growth. Building Helia has meant making decisions not just about how the product works, but what to prioritize and how to make it sustainable.\n\nWith over 1,000 registered users and a 70% activation rate across iOS and Android, we've learned that helping people discover value is only the first challenge. Giving them a reason to return is the next.",
+    overview: "Helia started with a simple idea: what if plants could talk? My husband and I built an AI-powered plant care app that helps people identify their plants, understand their health, and know how to care for them.\n\nAs co-founder, I work across product strategy, research, UX, visual design, frontend development, and growth.\n\n**Today, Helia has over 2,000 registered users across iOS and Android, with 72% scanning their first plant and over 3,000 plant analyses completed.** Our current focus is improving retention by helping people care for their plants over time.",
+    overviewAboveHero: true,
     gallery: [
       {
         type: "frame-pair",
