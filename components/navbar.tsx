@@ -35,13 +35,18 @@ function ContactDialog({ triggerClassName }: { triggerClassName?: string }) {
 }
 
 // Horizontal top nav shared by every page.
-export function Navbar({ className = "" }: { className?: string }) {
+// `hideName` keeps the name's space but hides it (Home already shows it as the title).
+export function Navbar({ className = "", hideName = false }: { className?: string; hideName?: boolean }) {
   return (
     <header className={`relative z-10 w-full flex items-center justify-between py-4 md:py-6 ${className}`}>
       <FadeUp delay={0}>
-        {/* Name hidden for now (kept invisible so the nav stays right-aligned);
-            a logo asset will replace it. */}
-        <Link href="/" className="invisible block text-[0.9625rem] font-semibold leading-[1.05]" aria-hidden tabIndex={-1}>
+        {/* Name doubles as the home link; a logo asset may replace it later. */}
+        <Link
+          href="/"
+          aria-label="Carla Vivani, home"
+          className={`block text-[0.9625rem] font-semibold leading-[1.05] ${hideName ? "invisible" : ""}`}
+          {...(hideName ? { "aria-hidden": true, tabIndex: -1 } : {})}
+        >
           Carla
           <br />
           Vivani

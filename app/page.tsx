@@ -10,7 +10,7 @@ export default function Home() {
     <div className="relative flex flex-col" style={{ color: "var(--foreground)" }}>
       <div className="px-4 md:px-12">
         <div className={`${HOME_WIDTH} mx-auto`}>
-          <Navbar />
+          <Navbar hideName />
         </div>
       </div>
 
