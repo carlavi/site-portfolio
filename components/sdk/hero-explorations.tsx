@@ -91,10 +91,13 @@ export function HeroConversation({ cover = false }: { cover?: boolean }) {
   const c = content(useLang());
   const sw = cover ? 810 : W; // same height, so the phone keeps its size
   const pill = cover ? 360 : 420;
+  // Center the phone + composer as one group (the pill sticks out past the
+  // phone's right edge, so shift both left by half the overhang).
+  const shift = (6 + pill - 452 / 2) / 2;
   return (
     <HeroStage label="Yalo Chat SDK: the PIPA store assistant greets a store owner with quick replies" w={sw} h={H}>
       {/* Glass bezel around a real SDK chat window, cut off by the hero's edge. */}
-      <div className={`${s.fadeBottom} absolute`} style={{ left: (sw - 452) / 2, top: 56, width: 452, height: 680 }}>
+      <div className={`${s.fadeBottom} absolute`} style={{ left: (sw - 452) / 2 - shift, top: 56, width: 452, height: 680 }}>
         <div className={`${s.glass} relative h-full`} style={{ borderRadius: 40, padding: 10 }}>
           <div className="h-full overflow-hidden bg-white" style={{ borderRadius: 31 }}>
             {/* Welcome state with filled quick replies: the first thing a store owner sees. */}
@@ -113,7 +116,7 @@ export function HeroConversation({ cover = false }: { cover?: boolean }) {
       </div>
 
       {/* Floating glass message input. */}
-      <div className={`${s.glass} ${s.glassLight} absolute flex items-center gap-3 rounded-full`} style={{ bottom: 40, left: sw / 2 + 6, width: pill, padding: "10px 10px 10px 24px" }}>
+      <div className={`${s.glass} ${s.glassLight} absolute flex items-center gap-3 rounded-full`} style={{ bottom: 40, left: sw / 2 + 6 - shift, width: pill, padding: "10px 10px 10px 24px" }}>
         <span className="min-w-0 flex-1 truncate">
           <TypingPlaceholder />
         </span>
